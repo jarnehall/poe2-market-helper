@@ -55,3 +55,18 @@ export function formatRate(rate: number): string {
   if (rate >= 10) return rate.toFixed(1)
   return rate.toFixed(2)
 }
+
+// Categories come from the backend as title-cased, space-separated words
+// derived straight from a data file's own name (e.g. "lineage-gems.json" ->
+// "Lineage Gems") — only the last word ever carries the plural, so only it
+// needs singularizing. Skipped when that word ends in a double "s" (e.g.
+// "Abyss") since that's a name, not a real plural, and stripping one s would
+// mangle it; "Currency" is already singular and has no trailing s to strip.
+export function singularizeCategory(category: string): string {
+  const words = category.split(' ')
+  const last = words[words.length - 1]
+  if (last.endsWith('s') && !last.endsWith('ss')) {
+    words[words.length - 1] = last.slice(0, -1)
+  }
+  return words.join(' ')
+}

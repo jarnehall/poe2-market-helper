@@ -58,6 +58,18 @@
   font-weight: 600;
   color: var(--text-h);
   white-space: nowrap;
+  /* Optimus Princeps' own kerning table has a badly wrong "RY" pair (the
+     gap between them reads as much wider than any other letter pair in
+     "Chaos Theory") — disabling kerning entirely falls back to each
+     glyph's own (correctly-spaced) advance width instead. Same fix on
+     every other element using this font — see .best-investment-name and
+     index.css's h1 — since the bad pair lives in the font file itself,
+     not anything specific to this one piece of text. */
+  font-kerning: none;
+}
+
+.letter-spacing-fix {
+  letter-spacing: -3px;
 }
 
 /* Groups GameSwitcher + LeagueFilter (Leagues/Filters/Settings/Reset) as one
@@ -290,14 +302,15 @@
   /* Only the second button's left border draws the divider between them
      — otherwise the two adjacent 1.5px borders would double up into a
      visibly thicker seam than the border everywhere else around the pill. */
-  border-right: none;
   padding-right: 8px;
+  padding-left: 12px;
 }
 
 .game-switcher-button:last-child {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   padding-left: 8px;
+  padding-right: 12px;
 }
 
 /* Pill-button family shared by every filter control (league, category,
@@ -375,15 +388,23 @@
   color: var(--text-h);
 }
 
+/* Outline style, not a solid fill — same background as the unselected
+   button (inherited from the shared pill rule above, not re-declared
+   here), just its border/text recolored to --select. Matches
+   .league-filter-toggle-button[aria-expanded="true"]'s own selected-state
+   treatment elsewhere in this header, rather than the solid-fill pattern
+   .league-filter-button-active uses for league colors (which only works
+   there because those are much brighter than --select). */
 .game-switcher-button-active {
-  background: var(--select);
+  border-width: 2px;
   border-color: var(--select);
-  color: var(--ink);
+  color: var(--select);
 }
 
 .game-switcher-button-active:hover {
-  background: var(--select);
-  filter: brightness(1.15);
+  border-width: 2px;
+  border-color: var(--select);
+  color: var(--select);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
@@ -743,8 +764,7 @@
 
 .day-span-slider-track {
   position: relative;
-  height: 6px;
-  margin: 0 8px;
+  height: 8px;
   border-radius: 999px;
   background: var(--border);
 }
@@ -777,8 +797,14 @@
 .day-span-slider-thumb {
   position: absolute;
   top: 50%;
-  width: 14px;
-  height: 14px;
+  /* box-sizing: border-box so this 22px is the *total* visible circle
+     (border included), matching the native sliders' own ::-webkit-slider-thumb
+     rule below (also 22px) — the default content-box would instead add the
+     2px border on each side on top of 22, rendering bigger than intended
+     and breaking the match this is meant to have. */
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid var(--ink);
@@ -811,7 +837,7 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 999px;
   background: var(--border);
   cursor: pointer;
@@ -822,8 +848,18 @@
 .min-volume-slider-input::-webkit-slider-thumb,
 .league-weight-slider-input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
+  /* 22px, not 16px — pixel-measured (screenshot + manual PNG decode, since
+     ::-webkit-slider-thumb isn't introspectable via getComputedStyle) that
+     Chrome renders this specific pseudo-element noticeably smaller than
+     whatever width/height it's actually given, and disproportionately more
+     so at smaller sizes (16 measured ~13px; 40 measured ~39px — !important
+     made no difference either). 22 was the value that empirically measured
+     back out at ~20px, matching .day-span-slider-thumb's own true rendered
+     size (16px content + 2px border each side, unaffected since it's a
+     plain div, not this pseudo-element) so every slider's handle actually
+     looks the same size instead of just sharing the same source number. */
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid var(--ink);
   background: var(--select);
@@ -834,8 +870,13 @@
 .investment-count-slider-input::-moz-range-thumb,
 .min-volume-slider-input::-moz-range-thumb,
 .league-weight-slider-input::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  /* Not compensated like ::-webkit-slider-thumb above — the shrinkage was
+     only ever measured on Chrome (no way to test Firefox's own renderer
+     here), and this pseudo-element is Firefox-only, so inflating it the
+     same way risks overshooting there instead if Firefox doesn't have the
+     same quirk. */
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   border: 2px solid var(--ink);
   background: var(--select);
@@ -871,7 +912,7 @@
 .investment-count-slider-input::-moz-range-progress,
 .min-volume-slider-input::-moz-range-progress,
 .league-weight-slider-input::-moz-range-progress {
-  height: 6px;
+  height: 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--select) 40%, var(--border));
 }
@@ -1108,6 +1149,14 @@
   height: 23px;
 }
 
+/* Matches .best-investment-category's own height — line-height: 1 there
+   means (unlike .skeleton-text above) it doesn't inherit the root's 23px
+   line-height, so this needs its own, measured-directly value instead. */
+.skeleton-text-category {
+  width: 30%;
+  height: 12px;
+}
+
 .skeleton-text-badge {
   width: 55px;
   height: 21px;
@@ -1115,9 +1164,12 @@
   flex-shrink: 0;
 }
 
+/* margin-bottom matches .investment-trend-wrap's own — see that rule —
+   so the skeleton card is the same height as the loaded one. */
 .skeleton-chart {
   width: 100%;
   aspect-ratio: 160 / 60;
+  margin-bottom: 4px;
 }
 
 .skeleton-text-versus {
@@ -1158,7 +1210,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 4px;
+  gap: 0;
   min-width: 0;
 }
 
@@ -1177,58 +1229,55 @@
   font-size: 18px;
   font-weight: 300;
   color: var(--text-h);
+  /* See .app-header-title's own comment — Optimus Princeps has a broken
+     "RY" kerning pair, which an item name could just as easily contain. */
+  font-kerning: none;
 }
 
-/* Houses .best-investment-versus/.pair-switcher (left, only one visible at
-   once — see below) and .category-badge (right, always visible) on one
-   row — wraps as a fallback rather than overflowing if the pair-switcher's
-   pills ever leave no room for the badge alongside them. */
+.best-investment-category {
+  font-size: 12px;
+  font-family: var(--sans);
+  line-height: 1;
+  color: var(--text);
+}
+
+/* Houses .best-investment-versus/.pair-switcher — the only thing on this
+   row now that .category-badge has moved up under the item name (see
+   .best-investment-category above) instead of sitting here. */
 .best-investment-versus-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* Hover-revealed alternative to .best-investment-versus below (lets a card
-   switch its chart to a different pair) — occupies the same slot, never
-   both at once. Rendered even with just one pair (not only when there's a
-   real choice) so hovering never just makes the versus text disappear with
-   nothing in its place. */
+/* Always visible now (lets a card switch its chart to a different pair
+   without needing to hover first) — .best-investment-versus below is
+   hidden permanently since it showed the same current-pair info this
+   already covers via its own active-button highlight. Rendered even with
+   just one pair (not only when there's a real choice) for a consistent
+   look across cards. */
 .pair-switcher {
-  display: none;
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.best-investment-card:hover .best-investment-versus {
-  display: none;
-}
-
-.best-investment-card:hover .pair-switcher {
-  display: flex;
-}
-
-.best-investment-card:hover .category-badge {
-  display: none;
-}
-
 /* box-sizing: border-box + a fixed height keeps this row the exact same
    total height as .best-investment-versus's own 20px icon + its 1px
    vertical padding below (22px either way, once the button's 1px border is
-   accounted for) so nothing below it shifts when swapped in on hover. Icon +
-   rounded percent (rather than the full pair name) so all 3 buttons fit on
-   one row instead of wrapping — the full name is still available via the
-   `title` tooltip. */
+   accounted for) so nothing below it shifts if .best-investment-versus
+   were ever shown again. Icon + rounded percent (rather than the full pair
+   name) so all 3 buttons fit on one row instead of wrapping — the full
+   name is still available via the `title` tooltip. */
 .pair-switcher-button {
   box-sizing: border-box;
   height: 22px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 0 7px;
+  padding: 2px 9px 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -1276,13 +1325,14 @@
   font-weight: 600;
 }
 
-/* Fixed height (box-sizing: border-box, same 22px as .pair-switcher-button's
-   own border-inclusive height) so the row doesn't shift when one swaps in
-   for the other on hover — align-items: center then centers the icon/name
-   within that regardless of the name text's own inherited line-height. */
+/* Hidden — .pair-switcher (above) is always visible now and already shows
+   the current pair via its own active-button highlight, so this would
+   otherwise just duplicate that same info alongside it. Kept (rather than
+   removed) along with its fixed 22px height, matching .pair-switcher-button's
+   own border-inclusive height, in case it's ever shown again. */
 .best-investment-versus {
   box-sizing: border-box;
-  display: flex;
+  display: none;
   align-items: center;
   gap: 6px;
   height: 22px;
@@ -1366,6 +1416,7 @@
 
 .investment-trend-wrap {
   position: relative;
+  margin-bottom: 4px;
 }
 
 .investment-trend {
@@ -1399,17 +1450,17 @@
 
 .investment-trend-tooltip-header {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .investment-trend-tooltip-league {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .investment-trend-tooltip-day {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
@@ -1427,7 +1478,7 @@
 }
 
 .investment-trend-tooltip-change {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -1438,7 +1489,7 @@
 }
 
 .investment-trend-tooltip-volume {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text);
 }
@@ -1685,9 +1736,11 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: var(--text);
+  /* Same treatment as .game-switcher-button-active — border and text
+     recolored to --select, background left alone. */
+  color: var(--select);
   background: var(--row-alt);
-  border: 1px solid var(--border);
+  border: 1px solid var(--select);
   line-height: 1;
   text-align: center;
 }

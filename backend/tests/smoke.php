@@ -209,9 +209,10 @@ check(
     'useAveragePairs reports the average of both qualifying pairs (100% and 20% -> 60%), not just divine\'s own 100%',
 );
 
-// A losing pair is never itself "a best investment" candidate (see the
-// $percentChange <= 0 continue above) — useAveragePairs must not fold it
-// into the average either, on a fixture isolated from $league above so it
+// A losing pair is never itself "a best investment" candidate on its own,
+// but once the item qualifies via its winning pair, useAveragePairs must
+// still fold the losing pair's own change into the average rather than
+// silently dropping it — on a fixture isolated from $league above so it
 // doesn't disturb getAllPairsForItem's "exactly 2 pairs" assertion.
 $mixedSignLeague = [
     'id' => 'test-league',
@@ -263,8 +264,8 @@ $mixedAveraged = MarketData::getBestInvestmentsForWindow(
 
 check(count($mixedAveraged) === 1, 'the item with one winning and one losing pair still qualifies (via the winning pair)');
 check(
-    closeTo($mixedAveraged[0]['percentChange'] ?? null, 100.0),
-    'useAveragePairs reports just the winning pair\'s own +100%, not an average dragged down by the losing pair\'s -50% (which was never a qualifying candidate)',
+    closeTo($mixedAveraged[0]['percentChange'] ?? null, 25.0),
+    'useAveragePairs reports the true average of both pairs (good +100%, bad -50% -> 25%), not just the winning pair\'s own +100%',
 );
 
 // --- getRankedInvestments: $usePureAverages controls sort order only — ---

@@ -19,7 +19,11 @@ import { useFilters } from "../context/FiltersContext";
 import { useGame } from "../context/GameContext";
 import { useLeague } from "../context/LeagueContext";
 import { useMeta } from "../context/MetaContext";
-import { fetchBestInvestments, fetchFavorites, resetPoeNinjaCache } from "../lib/api";
+import {
+  fetchBestInvestments,
+  fetchFavorites,
+  resetPoeNinjaCache,
+} from "../lib/api";
 import { formatDate, formatTimeUntil } from "../lib/format";
 import {
   DEFAULT_CURRENT_DATE,
@@ -51,12 +55,8 @@ function MarketOverview() {
   const requestLeagueIds = liveLeague
     ? [...selectedLeagueIds, liveLeague.id]
     : selectedLeagueIds;
-  const {
-    filters,
-    setInvestmentCount,
-    setMinVolume,
-    setUsePureAverages,
-  } = useFilters();
+  const { filters, setInvestmentCount, setMinVolume, setUsePureAverages } =
+    useFilters();
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const filtersMenuRef = useRef<HTMLDivElement>(null);
   const { ref: filtersDropdownRef, style: filtersDropdownStyle } =
@@ -305,7 +305,8 @@ function MarketOverview() {
   // Nothing needed a fresh fetch at all — every item's live-league data
   // came straight from the on-disk cache (see PoeNinjaClient), so there's
   // nothing to have "succeeded" or "failed" on this particular reload.
-  const allPoeNinjaServedFromCache = poeNinjaStatus?.checked && poeNinjaStatus.attemptedCount === 0;
+  const allPoeNinjaServedFromCache =
+    poeNinjaStatus?.checked && poeNinjaStatus.attemptedCount === 0;
 
   // Deliberately not real auth (the backend's own check is the same literal
   // string) — just a confirmation gate so this destructive-ish action isn't
@@ -313,17 +314,21 @@ function MarketOverview() {
   // league. window.prompt/alert rather than the app's own styled dialogs:
   // this is an occasional admin nicety, not a primary user flow.
   const handleResetPoeNinjaCache = () => {
-    const password = window.prompt('Enter the password to reset the poe.ninja cache:');
+    const password = window.prompt(
+      "Enter the password to reset the poe.ninja cache:",
+    );
     if (password === null) return;
 
     resetPoeNinjaCache(password)
       .then((response) => {
         window.alert(
-          `Cleared ${response.cleared.length} poe.ninja cache file${response.cleared.length === 1 ? '' : 's'}. Fresh data will be fetched on the next reload.`,
+          `Cleared ${response.cleared.length} poe.ninja cache file${response.cleared.length === 1 ? "" : "s"}. Fresh data will be fetched on the next reload.`,
         );
       })
       .catch((error: unknown) => {
-        window.alert(`Couldn't reset the poe.ninja cache: ${error instanceof Error ? error.message : 'unknown error'}`);
+        window.alert(
+          `Couldn't reset the poe.ninja cache: ${error instanceof Error ? error.message : "unknown error"}`,
+        );
       });
   };
 
@@ -379,7 +384,7 @@ function MarketOverview() {
               aria-hidden="true"
             />
             <span className="app-header-title-full" aria-hidden="true">
-              Chaos Theory
+              Chaos Theo<span className="letter-spacing-fix">ry</span>
             </span>
           </span>
           <div className="app-header-controls">
@@ -472,12 +477,21 @@ function MarketOverview() {
                             tooltipClassName="poe-ninja-failed-tooltip-panel"
                             text={
                               <div className="poe-ninja-failed-tooltip">
-                                {poeNinjaStatus.failedItems.map((failedItem) => (
-                                  <div key={failedItem.itemId} className="poe-ninja-failed-tooltip-entry">
-                                    <div className="poe-ninja-failed-tooltip-item-name">{failedItem.itemName}</div>
-                                    <div className="poe-ninja-failed-tooltip-url">{failedItem.url}</div>
-                                  </div>
-                                ))}
+                                {poeNinjaStatus.failedItems.map(
+                                  (failedItem) => (
+                                    <div
+                                      key={failedItem.itemId}
+                                      className="poe-ninja-failed-tooltip-entry"
+                                    >
+                                      <div className="poe-ninja-failed-tooltip-item-name">
+                                        {failedItem.itemName}
+                                      </div>
+                                      <div className="poe-ninja-failed-tooltip-url">
+                                        {failedItem.url}
+                                      </div>
+                                    </div>
+                                  ),
+                                )}
                               </div>
                             }
                           >
@@ -527,9 +541,7 @@ function MarketOverview() {
               </span>
             </p>
             <p className="league-banner-started">
-              <span>
-                Day {todayDayOfLeague}
-              </span>
+              <span>Day {todayDayOfLeague}</span>
             </p>
           </div>
         </header>

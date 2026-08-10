@@ -119,6 +119,10 @@ h3 {
 h1 {
   font-family: "Optimus Princeps", var(--sans);
   font-size: 32px;
+  /* Optimus Princeps has a badly wrong "RY" kerning pair (see
+     .app-header-title's own comment in App.css) — disabled here too since
+     a league name could contain it just as easily. */
+  font-kerning: none;
   /* Without this, h1 inherits line-height as a frozen 23.2px (145% of the
      root's 16px font-size — CSS percentage line-heights compute once at
      the declaring element and inherit as that fixed length, not as a

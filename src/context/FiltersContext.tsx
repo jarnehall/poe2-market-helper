@@ -20,8 +20,8 @@ import { useMeta } from './MetaContext'
 // callers below) so a link carrying someone's exact settings stays short:
 // d=day, db=days-back, df=days-forward, n=investment count, v=min volume,
 // c=categories, p=pair currencies (traded against), pa=use pure averages,
-// lw=league weights. No key of its own for useAveragePairs — it's no longer
-// independently settable (see FiltersState's own comment on it below).
+// lw=league weights. No key of its own for useAveragePairs — it's always on,
+// not user-settable at all (see FiltersState's own comment on it below).
 const URL_KEYS = {
   currentDayOfLeague: 'd',
   daysBack: 'db',
@@ -90,11 +90,12 @@ export interface FiltersState {
   minVolume: number
   // When true, an item's displayed/ranked percentChange is the average
   // across every pair it qualifies with, instead of just its
-  // best-performing one (see MarketData::getBestInvestmentsForWindow). No
-  // longer independently settable — always forced on exactly when
-  // usePureAverages is (see the `filters` memo in FiltersProvider, which
-  // is the only place this ever actually gets set); the value stored here
-  // on filtersRaw itself is never read.
+  // best-performing one (see MarketData::getBestInvestmentsForWindow). Not
+  // independently settable — always true (see the `filters` memo in
+  // FiltersProvider, which is the only place this ever actually gets set);
+  // the value stored here on filtersRaw itself is never read. Kept as its
+  // own field (rather than just hardcoding true at the API call site)
+  // purely so lib/api.ts's params shape doesn't need a special case.
   useAveragePairs: boolean
   // false (the default): rank by leagueWeights below instead of a plain
   // average across leagues — see MarketData::getRankedInvestments' own doc
@@ -365,9 +366,11 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       daysBack: Math.min(filtersRaw.daysBack, maxDaysBack),
       daysForward: Math.min(filtersRaw.daysForward, maxDaysForward),
       // "Average all pairs" no longer has its own setting (see
-      // FiltersState's own comment on this field) — forced on exactly when
-      // pure averages is, off otherwise.
-      useAveragePairs: filtersRaw.usePureAverages,
+      // FiltersState's own comment on this field) — always on, independent
+      // of usePureAverages (that one only ever affects sort order, never
+      // what's displayed — see MarketData::getRankedInvestments' own doc
+      // comment).
+      useAveragePairs: true,
     }),
     [filtersRaw, maxDaysBack, maxDaysForward],
   )
@@ -412,9 +415,8 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       filters.daysForward === defaults.daysForward &&
       filters.investmentCount === defaults.investmentCount &&
       filters.minVolume === defaults.minVolume &&
-      // No separate useAveragePairs check — it's fully derived from
-      // usePureAverages (see the `filters` memo above), so the check just
-      // above already covers it.
+      // No separate useAveragePairs check — it's a hardcoded constant (see
+      // the `filters` memo above), so it always trivially matches.
       filters.usePureAverages === defaults.usePureAverages &&
       leagueWeightsMatch(filters.leagueWeights, defaults.leagueWeights)
     )

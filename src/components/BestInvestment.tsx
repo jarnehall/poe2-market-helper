@@ -10,6 +10,7 @@ function SkeletonCard() {
         <div className="skeleton-block skeleton-image" />
         <div className="best-investment-info">
           <div className="skeleton-block skeleton-text skeleton-text-name" />
+          <div className="skeleton-block skeleton-text-category" />
         </div>
       </div>
       <div className="skeleton-block skeleton-chart" />

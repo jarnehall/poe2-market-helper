@@ -369,18 +369,18 @@ final class MarketData
     /**
      * The best things to hold on currentDayOfLeague, based on the rate
      * change from currentDayOfLeague to daysForward days after it, averaged
-     * across the given leagues. Only actual gains are included; losses are
-     * never "a best investment". Each item appears at most once, represented
-     * by its best-performing pair — unless $useAveragePairs is set, in which
-     * case the item's reported/ranked percentChange is instead the average
-     * across *every* qualifying pair it has (still each pair's own
-     * volume/minVolume and positive-change requirements apply first; a pair
-     * that doesn't clear those simply isn't part of the average, same as it
-     * wouldn't be a candidate for "best" otherwise). The per-league
+     * across the given leagues. An item only appears at all if at least one
+     * of its pairs is an actual gain — losses are never "a best investment"
+     * on their own — but once it qualifies, every pair that clears minVolume
+     * counts (gain or loss alike). Each item appears at most once,
+     * represented by its best-performing pair — unless $useAveragePairs is
+     * set, in which case the item's reported/ranked percentChange is instead
+     * the plain average across *every* volume-qualifying pair it has,
+     * losing pairs included, not just the winning ones. The per-league
      * leagueChanges breakdown follows the same rule as the headline number —
-     * each league's own average across every qualifying pair, not just the
-     * best one — so the two stay consistent with each other; only the
-     * chart/versus display always comes from the single best-performing
+     * each league's own average across every volume-qualifying pair, not
+     * just the best one — so the two stay consistent with each other; only
+     * the chart/versus display always comes from the single best-performing
      * pair regardless of mode.
      *
      * Just the top $count of getRankedInvestments (below) — kept as its own
@@ -475,12 +475,12 @@ final class MarketData
         foreach (self::getMergedItemEntries($leagues) as $merged) {
             $item = $merged['item'];
 
-            // Every pair of this item that clears minVolume and has a
-            // positive average change — i.e. every candidate that could be
-            // "the best pair" — collected up front so $useAveragePairs can
-            // average across all of them; the single best of these (by its
-            // own percentChange) is always what supplies the chart/versus
-            // display, in both modes.
+            // Every pair of this item that clears minVolume — gain or loss
+            // alike — collected up front so $useAveragePairs can average
+            // across all of them, losing pairs included; the single best of
+            // these (by its own percentChange) is always what supplies the
+            // chart/versus display, in both modes, and (see below) decides
+            // whether this item is "a best investment" at all.
             $qualifyingPairs = [];
 
             foreach ($merged['pairIds'] as $pairId) {
@@ -541,7 +541,7 @@ final class MarketData
                 }
 
                 $percentChange = self::average(array_map(fn(array $c): float => $c['percentChange'], $leagueChanges));
-                if ($percentChange === null || $percentChange <= 0) {
+                if ($percentChange === null) {
                     continue;
                 }
 
@@ -567,6 +567,15 @@ final class MarketData
                 if ($candidate['percentChange'] > $best['percentChange']) {
                     $best = $candidate;
                 }
+            }
+
+            // Only actual gains are "a best investment" (see this method's
+            // own top-level doc) — if even the best-performing pair isn't a
+            // real gain, every pair is flat/negative and this item doesn't
+            // qualify at all. $best is the max, so this is equivalent to "no
+            // pair here has a positive change".
+            if ($best['percentChange'] <= 0) {
+                continue;
             }
 
             $percentChange = $useAveragePairs

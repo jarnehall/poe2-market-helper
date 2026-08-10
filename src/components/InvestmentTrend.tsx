@@ -41,6 +41,7 @@ function InvestmentTrend({
   const [hovered, setHovered] = useState<HoveredPoint | null>(null);
   const [tooltipOffset, setTooltipOffset] = useState({ x: 0, y: 0 });
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   // Nudges the tooltip back on-screen if its default position (centered
   // above the hovered point) would spill off any edge of the viewport —
@@ -101,6 +102,28 @@ function InvestmentTrend({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hovered]);
 
+  // Safety net for a stuck tooltip: the hit-circle's own onMouseLeave only
+  // fires when the *cursor* moves off it, but dragging a slider (day-span,
+  // etc.) can move the *point* out from under a stationary cursor instead —
+  // the browser has no reason to fire a leave event just because the page
+  // changed under a cursor that never moved, so `hovered` would otherwise
+  // stay stuck forever (and since every card's chart owns its own `hovered`
+  // state independently, several can end up stuck like this at once).
+  // Rechecked on every real mouse movement anywhere on the page: once the
+  // cursor is no longer actually over this chart's own wrapper, close it.
+  useEffect(() => {
+    if (!hovered) return;
+    const handlePointerMove = (event: MouseEvent) => {
+      const wrap = wrapRef.current;
+      if (wrap && !wrap.contains(event.target as Node)) {
+        clearHover();
+      }
+    };
+    document.addEventListener("mousemove", handlePointerMove);
+    return () => document.removeEventListener("mousemove", handlePointerMove);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hovered]);
+
   const startDay = currentDayOfLeague - daysBack;
   const endDay = currentDayOfLeague + daysForward;
   const dayRange = endDay - startDay || 1;
@@ -158,7 +181,7 @@ function InvestmentTrend({
   }
 
   return (
-    <div className="investment-trend-wrap">
+    <div className="investment-trend-wrap" ref={wrapRef}>
       <svg
         className="investment-trend"
         width={WIDTH}

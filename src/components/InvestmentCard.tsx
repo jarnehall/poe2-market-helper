@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { useFilters } from "../context/FiltersContext";
 import { useGame } from "../context/GameContext";
 import { useMeta } from "../context/MetaContext";
-import { changeClass, formatPercentChange } from "../lib/format";
+import { changeClass, formatPercentChange, singularizeCategory } from "../lib/format";
 import { getImageUrl, getPoeNinjaUrl } from "../lib/marketData";
 import type { BestInvestment as BestInvestmentEntry, FavoriteItem } from "../types";
 import FavoriteStar from "./FavoriteStar";
@@ -26,7 +25,6 @@ function InvestmentCard({
   onToggleFavorite: (favorite: FavoriteItem) => void;
 }) {
   const { leagues, currentLeague } = useMeta();
-  const { filters } = useFilters();
   const { game } = useGame();
   const leagueById = new Map(leagues.map((league) => [league.id, league]));
   const poeNinjaLeagueName = currentLeague.poeNinjaLeague;
@@ -56,11 +54,11 @@ function InvestmentCard({
         ];
   const activePair = pairs.find((pair) => pair.pairId === activePairId) ?? pairs[0];
 
-  // The footer's percentChange/leagueChanges are always about the ranked/
-  // pinned pair (investment.pairName), not whichever one the chart above is
+  // The footer's percentChange/leagueChanges are always the average across
+  // every qualifying pair (see MarketData::getRankedInvestments'
+  // $useAveragePairs), never just whichever one the chart above is
   // currently showing (activePair) — the pair-switcher only ever changes
-  // the chart, never these numbers, so the tooltip text has to name the
-  // same pair those numbers were actually computed for.
+  // the chart, never these numbers.
   //
   // The window always starts exactly on currentDayOfLeague, never
   // currentDayOfLeague - daysBack — daysBack only controls how far back the
@@ -100,6 +98,9 @@ function InvestmentCard({
           <Tooltip text={investment.item.name}>
             <span className="best-investment-name">{investment.item.name}</span>
           </Tooltip>
+          <span className="best-investment-category">
+            {singularizeCategory(investment.item.category)}
+          </span>
         </div>
       </div>
       <InvestmentTrend
@@ -154,23 +155,14 @@ function InvestmentCard({
             ))}
           </div>
         )}
-        <span className="category-badge">{investment.item.category}</span>
       </div>
       <div className="best-investment-footer">
         <div className="best-investment-change-group">
           <Tooltip
             text={
               <span style={{ fontWeight: 300 }}>
-                Average change across all selected leagues
-                {filters.useAveragePairs ? (
-                  " and pairs"
-                ) : (
-                  <>
-                    {" for "}
-                    <span style={{ fontWeight: 700 }}>{investment.pairName}</span>
-                  </>
-                )}
-                , from day <span style={{ fontWeight: 700 }}>{windowStartDay}</span> to day{" "}
+                Average change across all selected leagues and pairs, from day{" "}
+                <span style={{ fontWeight: 700 }}>{windowStartDay}</span> to day{" "}
                 <span style={{ fontWeight: 700 }}>{windowEndDay}</span>.
               </span>
             }
@@ -191,16 +183,8 @@ function InvestmentCard({
                         <span style={{ color: league?.color, fontWeight: 700 }}>
                           {league?.name ?? "This league"}
                         </span>
-                        's own{" "}
-                        {filters.useAveragePairs ? (
-                          "average change across all pairs"
-                        ) : (
-                          <>
-                            {"change for "}
-                            <span style={{ fontWeight: 700 }}>{investment.pairName}</span>
-                          </>
-                        )}
-                        , from day <span style={{ fontWeight: 700 }}>{windowStartDay}</span> to day{" "}
+                        's own average change across all pairs, from day{" "}
+                        <span style={{ fontWeight: 700 }}>{windowStartDay}</span> to day{" "}
                         <span style={{ fontWeight: 700 }}>{windowEndDay}</span>.
                       </span>
                     }
