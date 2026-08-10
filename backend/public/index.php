@@ -55,6 +55,14 @@ $dataDir = $repoRoot . '/data/' . $game;
 $leagueConfigs = $leagueConfigsByGame[$game];
 $poeNinjaConfig = $poeNinjaConfigsByGame[$game];
 $bounds = require $backendDir . '/config/bounds.php';
+// The "Average" pair-switcher option (see MarketData::buildAveragePair)
+// needs a currency's own cross-rate against another to convert between
+// them — POE2's Currency data tracks Chaos/Divine/Exalted Orb as priced
+// items in their own right, so that conversion is real; POE1's ingested
+// snapshots don't carry those same self-entries, so without this the
+// feature would silently degrade to just echoing the highest-volume pair's
+// own rate back — indistinguishable from a real average, but not one.
+$averagePairSupported = $game === 'poe2';
 
 $repository = new LeagueRepository($dataDir, $leagueConfigs);
 $currentLeagueInfo = $repository->currentLeagueInfo();
@@ -78,7 +86,7 @@ $poeNinjaClient = new PoeNinjaClient(
     $poeNinjaConfig['detailsUrl'],
     $poeNinjaConfig['typeByCategory'],
 );
-$payloadBuilder = new InvestmentPayloadBuilder($poeNinjaClient, $currentLeagueInfo);
+$payloadBuilder = new InvestmentPayloadBuilder($poeNinjaClient, $currentLeagueInfo, $averagePairSupported);
 // __FILE__ (not a hardcoded path) so this works whether index.php is run
 // directly (dev server) or required from public_html/api.php (one.com) —
 // its mtime changes whenever this file is re-uploaded, which is what lets

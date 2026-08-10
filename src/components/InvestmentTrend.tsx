@@ -2,7 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { useLeague } from "../context/LeagueContext";
 import { useMeta } from "../context/MetaContext";
-import { changeClass, formatDate, formatPercentChange, formatRate } from "../lib/format";
+import {
+  changeClass,
+  formatDate,
+  formatPercentChange,
+  formatRate,
+} from "../lib/format";
 import { getImageUrl } from "../lib/marketData";
 import type { HistoryRow, LeagueHistoryRows, LeagueMeta } from "../types";
 
@@ -25,6 +30,8 @@ function InvestmentTrend({
   leagueHistories,
   pairName,
   pairImage,
+  averageCurrencyName,
+  averageCurrencyImage,
   currentDayOfLeague,
   daysBack,
   daysForward,
@@ -32,12 +39,18 @@ function InvestmentTrend({
   leagueHistories: LeagueHistoryRows[];
   pairName: string;
   pairImage: string | null;
+  // Only set when this chart is showing the synthetic "Avg." pair (see
+  // InvestmentPair.averageCurrencyName) — the currency the averaged rate is
+  // actually denominated in, so the tooltip can say so explicitly instead
+  // of leaving it to be inferred.
+  averageCurrencyName?: string;
+  averageCurrencyImage?: string | null;
   currentDayOfLeague: number;
   daysBack: number;
   daysForward: number;
 }) {
   const { leagues } = useMeta();
-  const { hoveredLeagueId, setHoveredLeagueId } = useLeague();
+  const { hoveredLeagueId, setHoveredLeagueId, pinLeague } = useLeague();
   const [hovered, setHovered] = useState<HoveredPoint | null>(null);
   const [tooltipOffset, setTooltipOffset] = useState({ x: 0, y: 0 });
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -164,6 +177,9 @@ function InvestmentTrend({
         );
 
   const pairImageUrl = pairImage ? getImageUrl(pairImage) : undefined;
+  const averageCurrencyImageUrl = averageCurrencyImage
+    ? getImageUrl(averageCurrencyImage)
+    : undefined;
 
   // Hovering a league's badge (see LeagueBadges) should make its line easy
   // to pick out on every chart on the page at once — moved to the end so
@@ -235,12 +251,16 @@ function InvestmentTrend({
                 `${index === 0 ? "M" : "L"}${point.x.toFixed(2)},${point.y.toFixed(2)}`,
             )
             .join(" ");
-          const isDimmed = hoveredLeagueId !== null && hoveredLeagueId !== league.id;
+          const isDimmed =
+            hoveredLeagueId !== null && hoveredLeagueId !== league.id;
 
           return (
             <g
               key={league.id}
-              style={{ opacity: isDimmed ? 0.5 : 1, transition: "opacity 0.15s ease" }}
+              style={{
+                opacity: isDimmed ? 0.25 : 1,
+                transition: "opacity 0.15s ease",
+              }}
             >
               <path
                 className="investment-trend-line"
@@ -278,6 +298,11 @@ function InvestmentTrend({
                         setHoveredLeagueId(league.id);
                       }}
                       onMouseLeave={clearHover}
+                      // Pins this league's focus in place (see
+                      // LeagueContext's pinnedLeagueId) — unlike the hover
+                      // above, this persists after the cursor moves away,
+                      // same as clicking a league's own badge does.
+                      onClick={() => pinLeague(league.id)}
                     />
                   </g>
                 );
@@ -303,19 +328,26 @@ function InvestmentTrend({
               {hovered.league.name}
             </span>
             <span className="investment-trend-tooltip-day">
-              Day {hovered.row.dayOfLeague} · {formatDate(hovered.row.timestamp)}
+              Day {hovered.row.dayOfLeague} ·{" "}
+              {formatDate(hovered.row.timestamp)}
             </span>
           </div>
+          {averageCurrencyName && (
+            <div className="investment-trend-tooltip-average-note">
+              Average of all pairs, in {averageCurrencyName}
+            </div>
+          )}
           <div className="investment-trend-tooltip-value-row">
-            {pairImageUrl && (
+            {(pairImageUrl ?? averageCurrencyImageUrl) && (
               <img
                 className="investment-trend-tooltip-icon"
-                src={pairImageUrl}
-                alt={pairName}
+                src={pairImageUrl ?? averageCurrencyImageUrl}
+                alt={pairImageUrl ? pairName : ""}
+                aria-hidden={pairImageUrl ? undefined : true}
               />
             )}
             <span className="investment-trend-tooltip-rate">
-              {hovered.row.rate}
+              {formatRate(hovered.row.rate)}
             </span>
             <span
               className={`investment-trend-tooltip-change ${changeClass(hovered.row.percentChange)}`}

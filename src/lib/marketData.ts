@@ -1,4 +1,4 @@
-import type { Game, MarketItem } from '../types'
+import type { Game, LeagueHistoryRows, MarketItem } from '../types'
 
 const IMAGE_BASE_URL = 'https://web.poecdn.com'
 
@@ -83,4 +83,27 @@ export function getDayOfLeagueForDate(date: string, leagueStartDate: string): nu
         MS_PER_DAY,
     ) + 1
   )
+}
+
+// Mirrors MarketData::windowPercentChangeFromRows on the backend — a single
+// league's own version of a pair's percentChange, used when the user is
+// "focused" on one league (hovering its badge or a point on its own line —
+// see LeagueContext's hoveredLeagueId) so the pair-switcher buttons can show
+// that league's own change instead of the aggregate across every selected
+// league. Null if this pair has no data for that league at all, or doesn't
+// reach both ends of the window within it.
+export function getWindowPercentChangeForLeague(
+  leagueHistories: LeagueHistoryRows[],
+  leagueId: string,
+  currentDayOfLeague: number,
+  daysForward: number,
+): number | null {
+  const rows = leagueHistories.find((entry) => entry.leagueId === leagueId)?.rows
+  if (!rows) return null
+
+  const startRow = rows.find((row) => row.dayOfLeague === currentDayOfLeague)
+  const endRow = rows.find((row) => row.dayOfLeague === currentDayOfLeague + daysForward)
+  if (!startRow || !endRow) return null
+
+  return ((endRow.rate - startRow.rate) / startRow.rate) * 100
 }

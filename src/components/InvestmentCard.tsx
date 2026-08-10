@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
-import { useGame } from "../context/GameContext";
+import { useLeague } from "../context/LeagueContext";
 import { useMeta } from "../context/MetaContext";
 import { changeClass, formatPercentChange, singularizeCategory } from "../lib/format";
-import { getImageUrl, getPoeNinjaUrl } from "../lib/marketData";
+import { getImageUrl, getWindowPercentChangeForLeague } from "../lib/marketData";
 import type { BestInvestment as BestInvestmentEntry, FavoriteItem } from "../types";
 import FavoriteStar from "./FavoriteStar";
 import InvestmentTrend from "./InvestmentTrend";
@@ -24,18 +23,9 @@ function InvestmentCard({
   isFavorite: (itemId: string, pairId: string) => boolean;
   onToggleFavorite: (favorite: FavoriteItem) => void;
 }) {
-  const { leagues, currentLeague } = useMeta();
-  const { game } = useGame();
+  const { leagues } = useMeta();
+  const { hoveredLeagueId } = useLeague();
   const leagueById = new Map(leagues.map((league) => [league.id, league]));
-  const poeNinjaLeagueName = currentLeague.poeNinjaLeague;
-
-  // Which of investment.pairs' charts is currently shown — defaults to (and
-  // resets back to, if a refetch swaps in a different item/pair for this
-  // slot) the ranked/pinned pair, never carried over across investments.
-  const [activePairId, setActivePairId] = useState(investment.pairId);
-  useEffect(() => {
-    setActivePairId(investment.pairId);
-  }, [investment.item.id, investment.pairId]);
 
   // Falls back to the investment's own pair data if `pairs` is ever empty
   // (it shouldn't be — the ranked/pinned pair is always included — but this
@@ -52,20 +42,24 @@ function InvestmentCard({
             leagueHistories: investment.leagueHistories,
           },
         ];
-  const activePair = pairs.find((pair) => pair.pairId === activePairId) ?? pairs[0];
 
-  // The footer's percentChange/leagueChanges are always the average across
-  // every qualifying pair (see MarketData::getRankedInvestments'
-  // $useAveragePairs), never just whichever one the chart above is
-  // currently showing (activePair) — the pair-switcher only ever changes
-  // the chart, never these numbers.
-  //
-  // The window always starts exactly on currentDayOfLeague, never
-  // currentDayOfLeague - daysBack — daysBack only controls how far back the
-  // chart's x-axis extends for visual context, it never factors into the
-  // percent-change math itself (see MarketData::windowPercentChangeFromRows).
-  const windowStartDay = currentDayOfLeague;
-  const windowEndDay = currentDayOfLeague + daysForward;
+  // The backend only includes a synthetic "average" pair (see
+  // MarketData::buildAveragePair) once there's more than one real pair to
+  // average across — whenever it's there, it's the default view, ahead of
+  // the ranked/pinned pair a single-pair item would otherwise default to.
+  const defaultPairId = pairs.some((pair) => pair.pairId === "average")
+    ? "average"
+    : investment.pairId;
+
+  // Which of investment.pairs' charts is currently shown — defaults to (and
+  // resets back to, if a refetch swaps in a different item/pair for this
+  // slot) defaultPairId above, never carried over across investments.
+  const [activePairId, setActivePairId] = useState(defaultPairId);
+  useEffect(() => {
+    setActivePairId(defaultPairId);
+  }, [investment.item.id, defaultPairId]);
+
+  const activePair = pairs.find((pair) => pair.pairId === activePairId) ?? pairs[0];
 
   // For a pinned favorite, the pin's identity is `pinPairId` (the pairId it
   // was actually pinned under), not `pairId` — the backend can promote the
@@ -88,25 +82,65 @@ function InvestmentCard({
         }
         itemName={investment.item.name}
       />
-      <div className="best-investment-card-header">
-        <img
-          className="best-investment-image"
-          src={getImageUrl(investment.item.image)}
-          alt={investment.item.name}
-        />
-        <div className="best-investment-info">
-          <Tooltip text={investment.item.name}>
+      <Tooltip
+        tooltipClassName="item-info-tooltip"
+        text={
+          <>
+            <div className="item-tooltip-name">{investment.item.name}</div>
+            <div className="item-tooltip-category">
+              {singularizeCategory(investment.item.category)}
+            </div>
+            {(() => {
+              const problems = activePair.leagueStatuses?.filter(
+                (leagueStatus) => leagueStatus.status !== "ok",
+              );
+              if (!problems || problems.length === 0) return null;
+
+              // At most one message, ever — the single most useful thing
+              // to say, not a list. 'ended' is the least alarming, most
+              // useful explanation (the league is simply over, nothing to
+              // do with this item), so it wins over the other two whenever
+              // it applies to any league; failing that, a total absence of
+              // data is more informative than a merely-thin one.
+              const priority = ["ended", "no-data", "low-volume"] as const;
+              const topProblem = priority
+                .map((status) => problems.find((leagueStatus) => leagueStatus.status === status))
+                .find((leagueStatus) => leagueStatus !== undefined);
+              if (!topProblem) return null;
+
+              const leagueName =
+                leagueById.get(topProblem.leagueId)?.name ?? topProblem.leagueId;
+              const message =
+                topProblem.status === "ended"
+                  ? `${leagueName} league has ended, so there's no trade data for ${investment.item.name}`
+                  : topProblem.status === "no-data"
+                    ? `No trade data for ${investment.item.name} in ${leagueName} league`
+                    : `Not enough trades for ${investment.item.name} in the ${leagueName} league to pass the volume threshold`;
+              return <div className="item-tooltip-error">{message}</div>;
+            })()}
+          </>
+        }
+      >
+        <div className="best-investment-card-header">
+          <img
+            className="best-investment-image"
+            src={getImageUrl(investment.item.image)}
+            alt={investment.item.name}
+          />
+          <div className="best-investment-info">
             <span className="best-investment-name">{investment.item.name}</span>
-          </Tooltip>
-          <span className="best-investment-category">
-            {singularizeCategory(investment.item.category)}
-          </span>
+            <span className="best-investment-category">
+              {singularizeCategory(investment.item.category)}
+            </span>
+          </div>
         </div>
-      </div>
+      </Tooltip>
       <InvestmentTrend
         leagueHistories={activePair.leagueHistories}
         pairName={activePair.pairName}
         pairImage={activePair.pairImage}
+        averageCurrencyName={activePair.averageCurrencyName}
+        averageCurrencyImage={activePair.averageCurrencyImage}
         currentDayOfLeague={currentDayOfLeague}
         daysBack={daysBack}
         daysForward={daysForward}
@@ -125,91 +159,79 @@ function InvestmentCard({
         </span>
         {pairs.length > 0 && (
           <div className="pair-switcher">
-            {pairs.map((pair) => (
-              <Tooltip key={pair.pairId} text={pair.pairName}>
-                <button
-                  type="button"
-                  aria-label={`Switch to ${pair.pairName}: ${formatPercentChange(pair.percentChange)}`}
-                  className={
-                    pair.pairId === activePair.pairId
-                      ? "pair-switcher-button pair-switcher-button-active"
-                      : "pair-switcher-button"
-                  }
-                  onClick={() => setActivePairId(pair.pairId)}
-                >
-                  {pair.pairImage ? (
-                    <img
-                      className="pair-switcher-button-icon"
-                      src={getImageUrl(pair.pairImage)}
-                      alt=""
-                      aria-hidden="true"
-                    />
+            {pairs.map((pair) => {
+              // While the user is "focused" on one league (hovering its
+              // badge or a point on its own line elsewhere on the page —
+              // see LeagueContext's hoveredLeagueId), every button shows
+              // that league's own change instead of the aggregate across
+              // every selected league, so it stays consistent with
+              // whatever line is currently highlighted on the chart.
+              const displayedPercentChange =
+                hoveredLeagueId !== null
+                  ? getWindowPercentChangeForLeague(
+                      pair.leagueHistories,
+                      hoveredLeagueId,
+                      currentDayOfLeague,
+                      daysForward,
+                    )
+                  : pair.percentChange;
+
+              // "Avg." is too terse for a tooltip on its own, and neither
+              // it nor a real pair's own name says which league the shown
+              // number is actually for — spell both out explicitly instead
+              // of leaving it to be inferred from context.
+              const currencyLabel =
+                pair.pairId === "average"
+                  ? `Average${pair.averageCurrencyName ? ` (in ${pair.averageCurrencyName})` : ""}`
+                  : pair.pairName;
+              const focusedLeague =
+                hoveredLeagueId !== null ? leagueById.get(hoveredLeagueId) : undefined;
+              const tooltipText = (
+                <>
+                  {currencyLabel},{" "}
+                  {focusedLeague ? (
+                    <span style={{ color: focusedLeague.color, fontWeight: 700 }}>
+                      {focusedLeague.name}
+                    </span>
                   ) : (
-                    <span className="pair-switcher-button-name">{pair.pairName}</span>
+                    "average of all leagues"
                   )}
-                  <span className={`pair-switcher-button-change ${changeClass(pair.percentChange)}`}>
-                    {formatPercentChange(pair.percentChange)}
-                  </span>
-                </button>
-              </Tooltip>
-            ))}
+                </>
+              );
+
+              return (
+                <Tooltip key={pair.pairId} text={tooltipText}>
+                  <button
+                    type="button"
+                    aria-label={`Switch to ${currencyLabel}: ${formatPercentChange(displayedPercentChange)}`}
+                    className={
+                      pair.pairId === activePair.pairId
+                        ? "pair-switcher-button pair-switcher-button-active"
+                        : "pair-switcher-button"
+                    }
+                    onClick={() => setActivePairId(pair.pairId)}
+                  >
+                    {pair.pairImage ? (
+                      <img
+                        className="pair-switcher-button-icon"
+                        src={getImageUrl(pair.pairImage)}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <span className="pair-switcher-button-name">{pair.pairName}</span>
+                    )}
+                    <span
+                      className={`pair-switcher-button-change ${changeClass(displayedPercentChange)}`}
+                    >
+                      {formatPercentChange(displayedPercentChange)}
+                    </span>
+                  </button>
+                </Tooltip>
+              );
+            })}
           </div>
         )}
-      </div>
-      <div className="best-investment-footer">
-        <div className="best-investment-change-group">
-          <Tooltip
-            text={
-              <span style={{ fontWeight: 300 }}>
-                Average change across all selected leagues and pairs, from day{" "}
-                <span style={{ fontWeight: 700 }}>{windowStartDay}</span> to day{" "}
-                <span style={{ fontWeight: 700 }}>{windowEndDay}</span>.
-              </span>
-            }
-          >
-            <span className={`best-investment-change ${changeClass(investment.percentChange)}`}>
-              {formatPercentChange(investment.percentChange)}
-            </span>
-          </Tooltip>
-          {investment.leagueChanges.length > 1 && (
-            <span className="best-investment-change-breakdown">
-              {investment.leagueChanges.map(({ leagueId, percentChange }) => {
-                const league = leagueById.get(leagueId);
-                return (
-                  <Tooltip
-                    key={leagueId}
-                    text={
-                      <span style={{ fontWeight: 300 }}>
-                        <span style={{ color: league?.color, fontWeight: 700 }}>
-                          {league?.name ?? "This league"}
-                        </span>
-                        's own average change across all pairs, from day{" "}
-                        <span style={{ fontWeight: 700 }}>{windowStartDay}</span> to day{" "}
-                        <span style={{ fontWeight: 700 }}>{windowEndDay}</span>.
-                      </span>
-                    }
-                  >
-                    <span
-                      className={`best-investment-change-breakdown-item ${changeClass(percentChange)}`}
-                      style={{ "--league-color": league?.color } as CSSProperties}
-                    >
-                      <span className="best-investment-change-breakdown-dot" />
-                      <span>{formatPercentChange(percentChange)}</span>
-                    </span>
-                  </Tooltip>
-                );
-              })}
-            </span>
-          )}
-        </div>
-        <a
-          className="best-investment-poe-ninja-link"
-          href={getPoeNinjaUrl(investment.item, poeNinjaLeagueName, game)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          poe.ninja ↗
-        </a>
       </div>
     </li>
   );

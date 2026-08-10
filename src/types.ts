@@ -111,8 +111,27 @@ export interface InvestmentPair {
   pairId: string
   pairName: string
   pairImage: string | null
+  // Only set on the synthetic "Avg." pair (pairId === "average", see
+  // MarketData::buildAveragePair) — the currency every other pair got
+  // converted into before averaging, so the tooltip can say what the
+  // averaged rate is actually denominated in.
+  averageCurrencyName?: string
+  averageCurrencyImage?: string | null
   percentChange: number | null
   leagueHistories: LeagueHistoryRows[]
+  // One entry per requested league (not just the ones with a real line —
+  // see MarketData::getAllPairsForItem) explaining why a league's line
+  // might be missing: 'ended' (the league itself had no data anywhere
+  // this late — see MarketData::lastDataDayByLeagueId), 'no-data' (this
+  // item/pair doesn't exist there at all), or 'low-volume' (it exists, but
+  // doesn't clear the Volume filter). Surfaced in the item card's title
+  // tooltip, highest-priority one only — see InvestmentCard.tsx.
+  leagueStatuses?: LeagueDataStatus[]
+}
+
+export interface LeagueDataStatus {
+  leagueId: string
+  status: 'ok' | 'ended' | 'no-data' | 'low-volume'
 }
 
 export interface BestInvestment {

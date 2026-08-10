@@ -88,6 +88,11 @@ final class BestInvestmentsController
         $usePureAverages = QueryParams::bool($query['usePureAverages'] ?? null);
 
         $leagues = $this->repository->loadFiltered($leagueIds, $categories, $pairCurrencies);
+        // Independent of $categories/$pairCurrencies above — the "Average"
+        // pair-switcher option (see MarketData::buildAveragePair) needs the
+        // hub currencies' own cross-rates regardless of whether "Currency"
+        // happens to be among the selected categories.
+        $currencyLeagues = $this->repository->loadCurrencyEntries($leagueIds);
 
         // Recency-based defaults (see MarketData::defaultLeagueWeights) as
         // a baseline, with the frontend's own explicit weight substituted
@@ -125,11 +130,12 @@ final class BestInvestmentsController
             $leagueIds,
             $currentDayOfLeague,
             $daysForward,
+            $minVolume,
         );
 
         JsonResponse::send([
             'investments' => array_map(
-                fn(array $investment): array => $this->payloadBuilder->toPayload($investment, $leagues, $currentDayOfLeague, $daysBack, $daysForward),
+                fn(array $investment): array => $this->payloadBuilder->toPayload($investment, $leagues, $currencyLeagues, $currentDayOfLeague, $daysBack, $daysForward),
                 $resolved['investments'],
             ),
             'poeNinjaStatus' => $resolved['poeNinjaStatus'],

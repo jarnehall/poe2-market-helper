@@ -23,11 +23,26 @@ interface LeagueContextValue {
   // than being a no-op.
   isDefaultSelection: boolean
   resetLeagues: () => void
-  // Which league's badge (if any) is currently hovered — purely ephemeral
-  // UI state (not persisted), read by every chart on the page so hovering
-  // one badge can highlight that league's line across all of them at once.
+  // Which league is currently "focused" for chart-highlighting purposes —
+  // whichever league is pinned (see pinnedLeagueId below), if any,
+  // otherwise whichever badge/chart-point is merely being hovered right
+  // now. Purely ephemeral UI state (not persisted), read by every chart on
+  // the page so focusing one league highlights its line across all of
+  // them at once, and by InvestmentCard so the pair-switcher buttons show
+  // that league's own change instead of the aggregate. Set on hover via
+  // setHoveredLeagueId (cleared on mouse-leave, same as before); a pinned
+  // league always wins over a mere hover so a casual mouseover elsewhere
+  // can't silently bump something the user deliberately locked in.
   hoveredLeagueId: string | null
   setHoveredLeagueId: (leagueId: string | null) => void
+  // Set by clicking a focusable badge/chart point — unlike a plain hover,
+  // this persists after the mouse moves away, until cleared via Escape or
+  // the focused badge's own clear ("×") button (see LeagueBadges). null
+  // when nothing is pinned, in which case hoveredLeagueId above is purely
+  // the transient hover.
+  pinnedLeagueId: string | null
+  pinLeague: (leagueId: string) => void
+  clearPinnedLeague: () => void
 }
 
 const LeagueContext = createContext<LeagueContextValue | null>(null)
@@ -103,7 +118,25 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
   const isDefaultSelection = sameElements(selectedLeagueIds, defaultLeagueIds)
   const resetLeagues = () => setSelectedLeagueIds(defaultLeagueIds)
 
-  const [hoveredLeagueId, setHoveredLeagueId] = useState<string | null>(null)
+  const [rawHoveredLeagueId, setHoveredLeagueId] = useState<string | null>(null)
+  const [pinnedLeagueId, setPinnedLeagueId] = useState<string | null>(null)
+  const pinLeague = (leagueId: string) => setPinnedLeagueId(leagueId)
+  const clearPinnedLeague = () => setPinnedLeagueId(null)
+
+  // Escape clears a pinned league from anywhere on the page, without
+  // needing the badge/chart itself focused first — matching how Escape
+  // already closes every other floating panel in this app.
+  useEffect(() => {
+    if (pinnedLeagueId === null) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') clearPinnedLeague()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [pinnedLeagueId])
+
+  const hoveredLeagueId = pinnedLeagueId ?? rawHoveredLeagueId
 
   const value = useMemo<LeagueContextValue>(
     () => ({
@@ -118,6 +151,9 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
       resetLeagues,
       hoveredLeagueId,
       setHoveredLeagueId,
+      pinnedLeagueId,
+      pinLeague,
+      clearPinnedLeague,
     }),
     [
       leagues,
@@ -128,6 +164,7 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
       isDefaultSelection,
       defaultLeagueIds,
       hoveredLeagueId,
+      pinnedLeagueId,
     ],
   )
 

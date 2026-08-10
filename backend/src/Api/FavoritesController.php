@@ -75,6 +75,11 @@ final class FavoritesController
         }
 
         $leagues = $this->repository->loadPinned($leagueIds, $pins);
+        // Independent of the pins' own categories — the "Average"
+        // pair-switcher option (see MarketData::buildAveragePair) needs the
+        // hub currencies' own cross-rates regardless of which categories
+        // these specific pins happen to be in.
+        $currencyLeagues = $this->repository->loadCurrencyEntries($leagueIds);
         $investments = MarketData::getInvestmentsForPins($leagues, $pins, $currentDayOfLeague, $daysForward);
 
         $investments = $this->payloadBuilder->attachAlternatePairs($investments, $leagues, $currentDayOfLeague, $daysForward);
@@ -87,7 +92,7 @@ final class FavoritesController
 
         JsonResponse::send([
             'investments' => array_map(
-                fn(array $investment): array => $this->payloadBuilder->toPayload($investment, $leagues, $currentDayOfLeague, $daysBack, $daysForward),
+                fn(array $investment): array => $this->payloadBuilder->toPayload($investment, $leagues, $currencyLeagues, $currentDayOfLeague, $daysBack, $daysForward),
                 $investments,
             ),
             'poeNinjaStatus' => $this->payloadBuilder->poeNinjaStatus($liveDataChecked, $preDropInvestments),

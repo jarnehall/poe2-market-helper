@@ -74,8 +74,7 @@ final class MarketData
             $percentChange = $previousEntry !== null
                 ? (($entry['rate'] - $previousEntry['rate']) / $previousEntry['rate']) * 100
                 : null;
-            $entryTime = self::ceilToUtcMidnight(self::parseTimestamp($entry['timestamp']));
-            $dayOfLeague = (int) round(($entryTime - $oldestTime) / self::SECONDS_PER_DAY) + 1;
+            $dayOfLeague = self::dayOfLeagueForTimestamp($entry['timestamp'], $oldestTime);
 
             $rows[] = [
                 'entry' => $entry,
@@ -86,6 +85,60 @@ final class MarketData
         }
 
         return $rows;
+    }
+
+    /** $oldestTime is the league's own startDate, already ceilToUtcMidnight'd — the same value getAllHistoryRows computes once and reuses for every row. */
+    private static function dayOfLeagueForTimestamp(string $timestamp, int $oldestTime): int
+    {
+        $entryTime = self::ceilToUtcMidnight(self::parseTimestamp($timestamp));
+
+        return (int) round(($entryTime - $oldestTime) / self::SECONDS_PER_DAY) + 1;
+    }
+
+    /**
+     * The last dayOfLeague *any* item/pair in each given league has a row
+     * for — a proxy for "this league has ended" (poe.ninja's snapshot for
+     * it simply stopped advancing, because the season is over) rather than
+     * "this specific item/pair just doesn't trade". Used to give a missing
+     * chart line a more useful explanation than a bare "no data" (see
+     * getAllPairsForItem's own leagueStatuses).
+     *
+     * Deliberately NOT a `static` cache across calls (unlike
+     * $timestampCache above) — itemEntries differ from one request to the
+     * next depending on which categories were selected, same reasoning as
+     * getCoreItemsById's own comment. Callers compute this once per request
+     * themselves and pass the result along instead (see
+     * InvestmentPayloadBuilder::attachAlternatePairs/resolveRankedInvestments).
+     *
+     * history is newest-first, so only each pair's own first entry needs
+     * checking — no need to scan every row just to find the latest one.
+     */
+    public static function lastDataDayByLeagueId(array $leagues): array
+    {
+        $result = [];
+        foreach ($leagues as $league) {
+            $latestTimestamp = null;
+            foreach ($league['itemEntries'] as $entry) {
+                foreach ($entry['pairs'] as $pair) {
+                    if ($pair['history'] === []) {
+                        continue;
+                    }
+                    $timestamp = $pair['history'][0]['timestamp'];
+                    if ($latestTimestamp === null || $timestamp > $latestTimestamp) {
+                        $latestTimestamp = $timestamp;
+                    }
+                }
+            }
+
+            $result[$league['id']] = $latestTimestamp === null
+                ? null
+                : self::dayOfLeagueForTimestamp(
+                    $latestTimestamp,
+                    self::ceilToUtcMidnight(self::parseTimestamp($league['startDate'])),
+                );
+        }
+
+        return $result;
     }
 
     /** Narrows a full, oldest-first row list to daysBefore/daysAfter around currentDayOfLeague. */
@@ -272,6 +325,25 @@ final class MarketData
         return $row ? $row['entry']['volumePrimaryValue'] : null;
     }
 
+    /**
+     * Average volume across [currentDayOfLeague, currentDayOfLeague +
+     * daysForward] rather than requiring a row on the exact pivot day the
+     * way volumeFromRows does — a lower-liquidity pair/league doesn't get a
+     * fresh poe.ninja snapshot every single day, so a gap landing exactly on
+     * currentDayOfLeague is common and doesn't mean "no real data here",
+     * just "not traded on this one specific day". Used wherever a missing
+     * pivot-day snapshot would otherwise wrongly exclude an entire league
+     * that has perfectly good data on the days around it (see
+     * getRankedInvestments/getAllPairsForItem's own per-league minVolume
+     * check) — null only when *no* day in that whole range has a row.
+     */
+    private static function windowVolumeFromRows(array $rows, int $currentDayOfLeague, int $daysForward): ?float
+    {
+        $windowRows = self::getHistoryRowsInWindow($rows, 0, $daysForward, $currentDayOfLeague);
+
+        return self::average(array_map(fn(array $row): float => $row['entry']['volumePrimaryValue'], $windowRows));
+    }
+
     private static function average(array $values): ?float
     {
         if (count($values) === 0) {
@@ -369,9 +441,14 @@ final class MarketData
     /**
      * The best things to hold on currentDayOfLeague, based on the rate
      * change from currentDayOfLeague to daysForward days after it, averaged
-     * across the given leagues. An item only appears at all if at least one
-     * of its pairs is an actual gain — losses are never "a best investment"
-     * on their own — but once it qualifies, every pair that clears minVolume
+     * across the given leagues. minVolume is checked per (pair, league), not
+     * once per pair overall — a league whose own volume for a given pair
+     * doesn't clear it is excluded entirely from that pair (no chart line,
+     * no contribution to its leagueChanges/percentChange), rather than
+     * riding along just because some *other* league's volume was enough on
+     * its own. An item only appears at all if at least one of its pairs is
+     * an actual gain — losses are never "a best investment" on their own —
+     * but once it qualifies, every (pair, league) that clears minVolume
      * counts (gain or loss alike). Each item appears at most once,
      * represented by its best-performing pair — unless $useAveragePairs is
      * set, in which case the item's reported/ranked percentChange is instead
@@ -506,8 +583,6 @@ final class MarketData
                         continue;
                     }
 
-                    $leagueHistories[] = ['league' => $league, 'history' => $pair['history']];
-
                     // Computed once and reused for both the volume and the
                     // percent change below — the old code called
                     // getVolumeForDay() and getWindowPercentChange()
@@ -515,10 +590,27 @@ final class MarketData
                     // (and its per-entry strtotime() parsing) from scratch.
                     $rows = self::getAllHistoryRows($pair['history'], $league['startDate'], $currentDayOfLeague);
 
-                    $volume = self::volumeFromRows($rows, $currentDayOfLeague);
-                    if ($volume !== null) {
-                        $volumes[] = $volume;
+                    // A league whose own volume for this pair doesn't clear
+                    // minVolume is excluded entirely here — no chart line
+                    // (leagueHistories), no contribution to this pair's own
+                    // averaged percentChange/leagueChanges/rankingScore —
+                    // rather than being dragged along just because some
+                    // *other* league's volume was enough to clear the bar
+                    // on its own (the old check averaged volume *across*
+                    // leagues first, so one thin, illiquid league's line
+                    // could still show and still count, riding along on a
+                    // healthier sibling league's volume). windowVolumeFromRows
+                    // (not volumeFromRows) — a lower-liquidity league doesn't
+                    // necessarily get a fresh snapshot on the exact pivot day,
+                    // and that single missing day isn't reason enough to drop
+                    // an otherwise well-covered window entirely.
+                    $volume = self::windowVolumeFromRows($rows, $currentDayOfLeague, $daysForward);
+                    if ($volume === null || $volume < $minVolume) {
+                        continue;
                     }
+                    $volumes[] = $volume;
+
+                    $leagueHistories[] = ['league' => $league, 'history' => $pair['history']];
 
                     $change = self::windowPercentChangeFromRows($rows, $currentDayOfLeague, $daysForward);
                     if ($change !== null) {
@@ -535,8 +627,13 @@ final class MarketData
                     }
                 }
 
-                $volume = self::average($volumes);
-                if ($volume === null || $volume < $minVolume) {
+                // Every surviving entry in $volumes already cleared
+                // minVolume individually above, so this is really just the
+                // "did *any* league qualify at all" check now (self::average
+                // of an empty array is null) — kept as its own step rather
+                // than inlined so a future reader doesn't have to rederive
+                // that guarantee to see why a bare null-check would suffice.
+                if (self::average($volumes) === null) {
                     continue;
                 }
 
@@ -736,15 +833,42 @@ final class MarketData
      * favorite card's chart can switch to, with enough info (the percent
      * change) to show which of them actually did best over the current
      * window. Unlike getBestInvestmentsForWindow's ranking loop, this
-     * doesn't filter by minVolume or require a positive change: it's just
-     * "what data do we have", not "is this good enough to rank as a best
-     * investment".
+     * doesn't require a positive change: it's just "what data do we have",
+     * not "is this good enough to rank as a best investment".
+     *
+     * Also returns leagueStatuses — one entry per given league (not just
+     * the ones that made it into leagueHistories), classified 'ok',
+     * 'ended' (this league had no data anywhere at or after
+     * currentDayOfLeague — see $lastDataDayByLeagueId — so there was never
+     * going to be data for this item either), 'no-data' (this item/pair
+     * doesn't exist in that league at all), or 'low-volume' (it exists,
+     * but doesn't clear minVolume) — surfaced in the item card's title
+     * tooltip so a missing chart line has an explanation instead of just
+     * silently not being there. 'ended' takes priority over the other two
+     * — a league that's simply over is a more useful, less alarming
+     * explanation than "no data"/"low volume" for the same underlying gap.
+     *
+     * $lastDataDayByLeagueId (see MarketData::lastDataDayByLeagueId) is
+     * always passed in already computed by the caller, once per request —
+     * scanning every item's history to find each league's own last active
+     * day isn't something worth repeating for every single item being
+     * checked.
+     *
+     * $minVolume defaults to 0 (no filtering) for callers that don't pass
+     * one — favorites/pins intentionally ignore it, matching loadPinned's
+     * own "always show, regardless of filters" philosophy. When a caller
+     * does pass a real one (BestInvestmentsController always does), it's
+     * applied per (pair, league) exactly like getRankedInvestments' own
+     * check: a league whose own volume for a pair doesn't clear it is
+     * excluded from that pair's chart/percentChange entirely, the same way.
      */
     public static function getAllPairsForItem(
         array $leagues,
         string $itemId,
         int $currentDayOfLeague,
         int $daysForward,
+        float $minVolume = 0,
+        array $lastDataDayByLeagueId = [],
     ): array {
         $pairIds = [];
         $entryByLeagueId = [];
@@ -767,32 +891,247 @@ final class MarketData
         foreach ($pairIds as $pairId) {
             $leagueHistories = [];
             $changes = [];
-            foreach ($leagues as $league) {
-                $entry = $entryByLeagueId[$league['id']] ?? null;
-                if ($entry === null) {
-                    continue;
-                }
-                foreach ($entry['pairs'] as $pair) {
-                    if ($pair['id'] === $pairId) {
-                        $leagueHistories[] = ['league' => $league, 'history' => $pair['history']];
+            $leagueStatuses = [];
 
-                        $rows = self::getAllHistoryRows($pair['history'], $league['startDate'], $currentDayOfLeague);
-                        $change = self::windowPercentChangeFromRows($rows, $currentDayOfLeague, $daysForward);
-                        if ($change !== null) {
-                            $changes[] = $change;
+            foreach ($leagues as $league) {
+                // The league had no data anywhere at or after
+                // currentDayOfLeague — whatever gap this specific item/pair
+                // has is really just a symptom of that, so 'ended' takes
+                // priority over 'no-data'/'low-volume' below.
+                $lastDataDay = $lastDataDayByLeagueId[$league['id']] ?? null;
+                $hasEnded = $lastDataDay !== null && $currentDayOfLeague > $lastDataDay;
+
+                $entry = $entryByLeagueId[$league['id']] ?? null;
+                $pair = null;
+                if ($entry !== null) {
+                    foreach ($entry['pairs'] as $candidate) {
+                        if ($candidate['id'] === $pairId) {
+                            $pair = $candidate;
+                            break;
                         }
-                        break;
                     }
                 }
+
+                if ($pair === null) {
+                    $leagueStatuses[] = ['league' => $league, 'status' => $hasEnded ? 'ended' : 'no-data'];
+                    continue;
+                }
+
+                $rows = self::getAllHistoryRows($pair['history'], $league['startDate'], $currentDayOfLeague);
+
+                // windowVolumeFromRows, not volumeFromRows — see
+                // getRankedInvestments' own identical check for why a
+                // missing snapshot on the exact pivot day alone shouldn't
+                // drop an otherwise well-covered window.
+                $volume = self::windowVolumeFromRows($rows, $currentDayOfLeague, $daysForward);
+                if ($volume === null || $volume < $minVolume) {
+                    $leagueStatuses[] = ['league' => $league, 'status' => $hasEnded ? 'ended' : 'low-volume'];
+                    continue;
+                }
+
+                $leagueStatuses[] = ['league' => $league, 'status' => 'ok'];
+                $leagueHistories[] = ['league' => $league, 'history' => $pair['history']];
+
+                $change = self::windowPercentChangeFromRows($rows, $currentDayOfLeague, $daysForward);
+                if ($change !== null) {
+                    $changes[] = $change;
+                }
             }
+
             $results[] = [
                 'pairId' => $pairId,
                 'percentChange' => self::average($changes),
                 'leagueHistories' => $leagueHistories,
+                'leagueStatuses' => $leagueStatuses,
             ];
         }
 
         return $results;
+    }
+
+    /** $pair's own average trade volume on currentDayOfLeague, across every league it has data for — 0 if none. */
+    private static function averagePairVolume(array $pair, int $currentDayOfLeague): float
+    {
+        $volumes = [];
+        foreach ($pair['leagueHistories'] as $leagueHistory) {
+            $rows = self::getAllHistoryRows($leagueHistory['history'], $leagueHistory['league']['startDate'], $currentDayOfLeague);
+            $volume = self::volumeFromRows($rows, $currentDayOfLeague);
+            if ($volume !== null) {
+                $volumes[] = $volume;
+            }
+        }
+
+        return self::average($volumes) ?? 0.0;
+    }
+
+    /** The entry in $leagueHistories (a pair's own, [{league, history}, ...]) for $leagueId, or null if that pair has no data there. */
+    private static function findLeagueHistory(array $leagueHistories, string $leagueId): ?array
+    {
+        foreach ($leagueHistories as $leagueHistory) {
+            if ($leagueHistory['league']['id'] === $leagueId) {
+                return $leagueHistory;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * $fromCurrencyId's own raw history (newest-first, straight off its data
+     * file) against $toCurrencyId, for $leagueId — e.g. "exalted" priced in
+     * "chaos" terms — looked up from $currencyLeagues (see LeagueRepository::
+     * loadCurrencyEntries), which carries every currency's own cross-rates
+     * regardless of which categories the actual request selected. [] if
+     * either currency or that specific pairing isn't in the data at all.
+     */
+    private static function currencyPairHistory(array $currencyLeagues, string $leagueId, string $fromCurrencyId, string $toCurrencyId): array
+    {
+        foreach ($currencyLeagues as $league) {
+            if ($league['id'] !== $leagueId) {
+                continue;
+            }
+            foreach ($league['itemEntries'] as $entry) {
+                if ($entry['item']['id'] !== $fromCurrencyId) {
+                    continue;
+                }
+                foreach ($entry['pairs'] as $pair) {
+                    if ($pair['id'] === $toCurrencyId) {
+                        return $pair['history'];
+                    }
+                }
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Synthesizes a virtual "Average" pair spanning every one of $pairs — an
+     * item priced against both Divine Orb and Chaos Orb otherwise has two
+     * lines on two incompatible scales, which can't just be averaged
+     * directly. Instead, every pair *other* than the highest-volume one
+     * (picked as the common currency to convert into, per the user's own
+     * request — the most-traded pair's own scale is the most meaningful one
+     * to standardize on) gets its rate multiplied, day by day, by that
+     * currency's own cross-rate against the primary currency (e.g. Chaos
+     * Orb's own "priced in Divine Orb" rate, looked up from $currencyLeagues
+     * — see currencyPairHistory) — turning "0.03 divine" and "1 chaos" into
+     * two numbers on the same Divine-Orb scale that can genuinely be
+     * averaged together.
+     *
+     * Returns null when there's nothing to average (0 or 1 real pairs) —
+     * the frontend only offers the Average button once there's an actual
+     * choice of pairs to average across.
+     *
+     * The synthetic history this produces is in the exact same shape as a
+     * real pair's own raw history (newest-first {timestamp, rate,
+     * volumePrimaryValue} entries) — every existing day-windowing/tooltip
+     * code downstream (see InvestmentPayloadBuilder::toPayload) treats it
+     * identically to a real pair, no separate code path needed for it
+     * anywhere else. $percentChange is passed in rather than recomputed
+     * from the converted rates — it's the investment's own already-averaged
+     * (across qualifying pairs, see MarketData::getRankedInvestments)
+     * headline number, so the Average button's own label agrees with the
+     * card's footer instead of showing a second, differently-computed
+     * "average".
+     */
+    public static function buildAveragePair(array $pairs, array $currencyLeagues, int $currentDayOfLeague, ?float $percentChange): ?array
+    {
+        if (count($pairs) < 2) {
+            return null;
+        }
+
+        $primary = $pairs[0];
+        $primaryVolume = self::averagePairVolume($primary, $currentDayOfLeague);
+        foreach ($pairs as $pair) {
+            $volume = self::averagePairVolume($pair, $currentDayOfLeague);
+            if ($volume > $primaryVolume) {
+                $primary = $pair;
+                $primaryVolume = $volume;
+            }
+        }
+
+        $leagueHistories = [];
+        foreach ($primary['leagueHistories'] as $primaryLeagueHistory) {
+            $league = $primaryLeagueHistory['league'];
+            $primaryRows = self::getAllHistoryRows($primaryLeagueHistory['history'], $league['startDate'], $currentDayOfLeague);
+
+            // Every other pair's own history for this same league, converted
+            // into $primary's currency and indexed by day for a quick
+            // lookup below — built once per (other pair, league), not once
+            // per day.
+            $convertedByDayByOtherPairId = [];
+            foreach ($pairs as $other) {
+                if ($other['pairId'] === $primary['pairId']) {
+                    continue;
+                }
+                $otherLeagueHistory = self::findLeagueHistory($other['leagueHistories'], $league['id']);
+                if ($otherLeagueHistory === null) {
+                    continue;
+                }
+                $conversionHistory = self::currencyPairHistory($currencyLeagues, $league['id'], $other['pairId'], $primary['pairId']);
+                if ($conversionHistory === []) {
+                    continue;
+                }
+
+                $conversionRateByDay = [];
+                foreach (self::getAllHistoryRows($conversionHistory, $league['startDate'], $currentDayOfLeague) as $row) {
+                    $conversionRateByDay[$row['dayOfLeague']] = $row['entry']['rate'];
+                }
+
+                $convertedByDay = [];
+                foreach (self::getAllHistoryRows($otherLeagueHistory['history'], $league['startDate'], $currentDayOfLeague) as $row) {
+                    $conversionRate = $conversionRateByDay[$row['dayOfLeague']] ?? null;
+                    if ($conversionRate !== null) {
+                        $convertedByDay[$row['dayOfLeague']] = $row['entry']['rate'] * $conversionRate;
+                    }
+                }
+
+                if ($convertedByDay !== []) {
+                    $convertedByDayByOtherPairId[$other['pairId']] = $convertedByDay;
+                }
+            }
+
+            // $primaryRows' own days are the timeline this league's average
+            // line is anchored to — the highest-volume pair's own trading
+            // days are the most meaningful anchor; other pairs simply
+            // contribute an extra data point on whichever of those days they
+            // also have (converted) data for.
+            $history = [];
+            foreach ($primaryRows as $row) {
+                $rates = [$row['entry']['rate']];
+                foreach ($convertedByDayByOtherPairId as $convertedByDay) {
+                    if (isset($convertedByDay[$row['dayOfLeague']])) {
+                        $rates[] = $convertedByDay[$row['dayOfLeague']];
+                    }
+                }
+
+                $history[] = [
+                    'timestamp' => $row['entry']['timestamp'],
+                    'rate' => self::average($rates),
+                    'volumePrimaryValue' => $row['entry']['volumePrimaryValue'],
+                ];
+            }
+
+            // getAllHistoryRows (used again once this flows back through the
+            // normal windowing path) expects newest-first, same as every
+            // real history array — $primaryRows above is oldest-first
+            // (that's its own contract), so this needs reversing back.
+            $leagueHistories[] = ['league' => $league, 'history' => array_reverse($history)];
+        }
+
+        return [
+            'pairId' => 'average',
+            'primaryPairId' => $primary['pairId'],
+            'percentChange' => $percentChange,
+            'leagueHistories' => $leagueHistories,
+            // Inherited from the primary pair — a league's presence in the
+            // average is entirely anchored to whether it's present for the
+            // primary (see the loop above), so its own no-data/low-volume/ok
+            // classification for the primary is the accurate one to surface
+            // for "why isn't <league> in the average" too.
+            'leagueStatuses' => $primary['leagueStatuses'] ?? [],
+        ];
     }
 
     /** Every core item across a league's itemEntries, indexed by id — lets a pair's display name/image be looked up without its own full item entry. */

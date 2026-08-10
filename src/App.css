@@ -281,8 +281,11 @@
 .league-filter-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-bottom: 14px;
+  gap: 6px 4px;
+  /* Cancels out .league-filter-badge's own 1px border + 8px left padding,
+     so the first badge's dot lines up flush with the section title/grid/
+     caption above and below it instead of sitting visibly inset from them. */
+  margin: 0 0 14px -9px;
 }
 
 /* Two-button game toggle (POE1/POE2), placed in the header ahead of the
@@ -399,6 +402,12 @@
   border-width: 2px;
   border-color: var(--select);
   color: var(--select);
+  /* The extra 0.5px of border (2px vs the unselected 1.5px) on each side
+     should be perfectly symmetric, but this button's text still renders
+     1px higher than the unselected one's — nudging padding down by the
+     same 0.5px per side corrects it. */
+  padding-top: 6.5px;
+  padding-bottom: 5.5px;
 }
 
 .game-switcher-button-active:hover {
@@ -478,20 +487,43 @@
 
 .league-filter-dropdown-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
 }
 
-/* Read-only — badges reflect what's currently active (the always-on live
-   league plus whatever's selected in the dropdown); selecting only ever
-   happens via the dropdown's buttons above, never by clicking a badge. */
+/* Badges reflect what's currently active (the always-on live league plus
+   whatever's selected in the dropdown) — which leagues are *active* only
+   ever changes via the dropdown's buttons above, never by clicking a
+   badge. A badge's own name is still clickable, though — see
+   .league-filter-badge-name — to pin that league as the chart-highlight
+   focus, independent of the active-league selection itself. */
+/* padding/border-radius/a (transparent, so invisible) border are already
+   here on the plain state, not just .league-filter-badge-pinned below —
+   otherwise the pinned state's own border+padding would make its badge
+   taller than every other one, jumping the whole row's height the moment
+   something gets pinned. */
 .league-filter-badge {
   display: inline-flex;
   align-items: center;
   gap: 0 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
   font-size: 13px;
   font-weight: 600;
   color: var(--text);
+}
+
+/* Same outline treatment as .league-filter-toggle-button[aria-expanded]'s
+   own "active" state elsewhere — border/background/text all recolored to
+   --select, so a pinned badge reads as clearly "on" at a glance rather
+   than looking identical to every other badge. Box model (padding/
+   border-radius/border-width) is unchanged from the plain state above —
+   only the border's color goes from transparent to visible. */
+.league-filter-badge-pinned {
+  border-color: var(--select);
+  background: var(--select-bg);
+  color: var(--select);
 }
 
 .league-filter-badge-dot {
@@ -500,6 +532,19 @@
   border-radius: 999px;
   background: var(--league-color);
   flex-shrink: 0;
+}
+
+/* Reset from a plain <button> back to inline text — this needs to be a
+   real button (not a <span onClick>) for keyboard/screen-reader
+   operability, since clicking it now pins the chart-highlight focus (see
+   LeagueContext's pinLeague), not just a decorative hover target. */
+.league-filter-badge-name {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 .league-filter-current-tag {
@@ -541,7 +586,7 @@
   padding: 0;
   border: none;
   background: none;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -684,7 +729,7 @@
 
 .league-weight-sliders-label {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
 }
 
@@ -719,7 +764,7 @@
   border: 1px solid var(--select);
   background: transparent;
   color: var(--select);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -930,7 +975,7 @@
 
 .best-investment-title {
   margin: 0 0 12px;
-  font-size: 14px;
+  font-size: 16px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text);
@@ -954,11 +999,20 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
+  /* Bottom is 4px less than the other 3 sides — offsetting .pair-switcher's
+     own 4px padding-bottom (added so its horizontal scrollbar has a gap to
+     land in instead of overlapping the pill buttons), so the card's own
+     total height is unaffected by that change. */
+  padding: 16px 16px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   min-width: 0;
+  /* Lets .best-investment-name size itself off this card's own rendered
+     width (via cqw below) rather than the viewport's — the grid above
+     gives each card a different width depending on how many columns are
+     currently active, which the viewport width alone doesn't capture. */
+  container-type: inline-size;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -1011,7 +1065,9 @@
   box-sizing: border-box;
   width: 100%;
   padding: 8px 14px;
-  border-radius: var(--radius-md);
+  /* Same radius as .best-investment-card (var(--radius-lg)), not the
+     smaller var(--radius-md) most other controls use. */
+  border-radius: var(--radius-lg);
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text-h);
@@ -1124,42 +1180,19 @@
   }
 }
 
-.skeleton-image {
-  height: 36px;
-  width: 36px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-/* Every plain text span in the real cards inherits the same 23px line-height
-   from the root font shorthand regardless of its own font-size (none of them
-   set their own line-height), so a bare placeholder line needs this same
-   height to avoid changing the card's overall height once real content
-   swaps in. */
-.skeleton-text {
-  height: 23px;
-}
-
-/* Matches .best-investment-name's own single-line height (see
-   .skeleton-text above) so the skeleton card is the same height as the
-   loaded card once the real (also single-line, ellipsis-truncated) name
-   swaps in. */
-.skeleton-text-name {
-  width: 55%;
-  height: 23px;
-}
-
-/* Matches .best-investment-category's own height — line-height: 1 there
-   means (unlike .skeleton-text above) it doesn't inherit the root's 23px
-   line-height, so this needs its own, measured-directly value instead. */
-.skeleton-text-category {
-  width: 30%;
-  height: 12px;
+/* One single block standing in for the whole header (image + name +
+   category) at once, rather than a separate placeholder shape per element
+   — matches .best-investment-card-header's own real rendered height
+   (measured directly, same as every other skeleton size in this file) so
+   the skeleton card is the same height as the loaded one. */
+.skeleton-header {
+  width: 100%;
+  height: 44px;
 }
 
 .skeleton-text-badge {
   width: 55px;
-  height: 21px;
+  height: 28px;
   border-radius: 999px;
   flex-shrink: 0;
 }
@@ -1172,17 +1205,11 @@
   margin-bottom: 4px;
 }
 
+/* Height matches .pair-switcher-button's own real rendered height (see
+   .skeleton-text-badge above, which matches it too). */
 .skeleton-text-versus {
   width: 40%;
-  height: 22px;
-}
-
-.skeleton-text-change {
-  width: 70px;
-}
-
-.skeleton-text-link {
-  width: 55px;
+  height: 28px;
 }
 
 .best-investment-card-skeleton:nth-child(2) .skeleton-block {
@@ -1200,10 +1227,15 @@
 }
 
 .best-investment-image {
-  height: 36px;
-  width: 36px;
+  height: 44px;
+  width: 44px;
   object-fit: contain;
   flex-shrink: 0;
+  /* The game's own icon art isn't drawn flush to the left edge of its
+     image asset — there's some transparent margin baked into the image
+     itself — so the icon reads as sitting further right than the rest of
+     the header actually calls for. Nudges it back left to compensate. */
+  margin-left: -5px;
 }
 
 .best-investment-info {
@@ -1226,7 +1258,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: "Optimus Princeps", var(--sans);
-  font-size: 18px;
+  /* 20px on the narrowest cards (single-column mobile) up to 22px on the
+     widest (3-column desktop) — cqw is a % of *this card's own* rendered
+     width (see container-type on .best-investment-card above), so this
+     tracks the grid's actual column count/width instead of just the
+     viewport. The linear term only matters between the two clamp bounds;
+     its coefficients were picked so ~300px-wide cards land near 20px and
+     ~440px-wide cards (the realistic narrow/wide ends of this grid) land
+     near 22px. */
+  font-size: clamp(20px, 1.4cqw + 16px, 22px);
   font-weight: 300;
   color: var(--text-h);
   /* See .app-header-title's own comment — Optimus Princeps has a broken
@@ -1235,7 +1275,7 @@
 }
 
 .best-investment-category {
-  font-size: 12px;
+  font-size: 14px;
   font-family: var(--sans);
   line-height: 1;
   color: var(--text);
@@ -1256,33 +1296,76 @@
    hidden permanently since it showed the same current-pair info this
    already covers via its own active-button highlight. Rendered even with
    just one pair (not only when there's a real choice) for a consistent
-   look across cards. */
+   look across cards. flex-wrap: nowrap + overflow-x: auto (rather than
+   wrap) means a card with more pairs than fit on one row scrolls
+   horizontally instead of growing taller — min-width: 0 is what actually
+   lets this flex item shrink below its buttons' combined natural width in
+   the first place (a flex item's automatic minimum size is only 0 once
+   overflow isn't visible), without it the card would just stretch wider
+   instead of ever triggering the scroll. */
+/* box-sizing: border-box + a fixed height (not just min-height) is what
+   keeps this element the exact same total height whether or not it's
+   actually scrollable — without it, a scrolling element's reserved
+   scrollbar space adds to its own rendered height on top of its content,
+   so a card that happens to need the scrollbar would end up visibly
+   taller than one that doesn't. The 32px total is .pair-switcher-button's
+   own 28px real rendered height (24px icon + 1px padding top/bottom + 1px
+   border top/bottom) plus the 4px padding-bottom below, so the buttons
+   themselves render at their full, unclipped height, with the scrollbar
+   (see ::-webkit-scrollbar rules below) landing in that dedicated 4px gap
+   underneath instead of overlapping their own bottom edge. align-items:
+   flex-start keeps the buttons pinned to the top of that box, matching
+   where the padding was added (the bottom). overflow-y: hidden is
+   required, not optional — overflow-x: auto alone implicitly makes
+   overflow-y compute to auto too (per spec, whichever axis isn't
+   `visible` drags the other one out of `visible` as well), which was
+   silently reserving space for a vertical scrollbar that never had
+   anything to scroll, showing up as a blank box past the last button. */
 .pair-switcher {
+  box-sizing: border-box;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
+  height: 32px;
+  padding-bottom: 4px;
   gap: 6px;
 }
 
-/* box-sizing: border-box + a fixed height keeps this row the exact same
-   total height as .best-investment-versus's own 20px icon + its 1px
-   vertical padding below (22px either way, once the button's 1px border is
-   accounted for) so nothing below it shifts if .best-investment-versus
-   were ever shown again. Icon + rounded percent (rather than the full pair
-   name) so all 3 buttons fit on one row instead of wrapping — the full
-   name is still available via the `title` tooltip. */
+.pair-switcher::-webkit-scrollbar {
+  height: 3px;
+}
+
+.pair-switcher::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pair-switcher::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+/* No fixed height (unlike the old 22px, matched to .best-investment-versus's
+   own height back when the two swapped in and out on hover) — that pairing
+   is gone now .best-investment-versus is permanently hidden, so this can
+   just size naturally around its own icon. Icon + rounded percent (rather
+   than the full pair name) so all 3 buttons fit on one row instead of
+   wrapping — the full name is still available via the `title` tooltip. */
 .pair-switcher-button {
   box-sizing: border-box;
-  height: 22px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 9px 2px 7px;
+  padding: 1px 7px 1px 3px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 11px;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -1295,6 +1378,13 @@
   color: var(--select);
 }
 
+/* Only the "Avg." button has no icon (see .pair-switcher-button-name below)
+   — its own left padding is independent of the icon-led buttons' shared
+   4px, since there's no icon there to sit flush against. */
+.pair-switcher-button:has(.pair-switcher-button-name) {
+  padding-left: 7px;
+}
+
 .pair-switcher-button-active {
   border-color: var(--select);
   color: var(--select);
@@ -1302,27 +1392,34 @@
 }
 
 .pair-switcher-button-icon {
-  height: 20px;
-  width: 20px;
+  height: 24px;
+  width: 24px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-/* Fallback for a pair with no image at all (shouldn't happen for real
-   currency pairs, but keeps the button from being blank if it does). */
+/* Fallback for a pair with no image at all — in practice, only the
+   synthetic "Avg." pair (see MarketData::buildAveragePair) ever has no
+   image, every real currency pair does. line-height matches
+   .pair-switcher-button-icon's own height so this button doesn't end up
+   shorter than the others (with no icon, the text's own line-height is
+   all that's setting this button's content height). */
 .pair-switcher-button-name {
-  max-width: 60px;
+  max-width: 70px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 24px;
+  color: #fff;
+  font-size: 14px;
 }
 
 /* Colored via the same change-positive/negative/neutral classes as the
    card's main percent-change badge, so it's clear at a glance which pair
    option actually improved the most over the current window. */
 .pair-switcher-button-change {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 /* Hidden — .pair-switcher (above) is always visible now and already shows
@@ -1346,72 +1443,12 @@
 }
 
 .best-investment-versus-name {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.best-investment-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-
-.best-investment-change-group {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.best-investment-change {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.best-investment-change-breakdown {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* Text color is gain/loss (change-positive/negative/neutral, applied
-   alongside this class), not the league color — a league-colored number
-   made it hard to tell at a glance whether a given league's change was
-   actually good or bad. The league itself is still identifiable via the
-   dot below, same convention as .league-filter-badge-dot. The gap between
-   items (above) is wider than usual so it's clear which dot a given number
-   belongs to, rather than reading as one run-together group. */
-.best-investment-change-breakdown-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.best-investment-change-breakdown-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--league-color);
-  flex-shrink: 0;
-}
-
-.best-investment-poe-ninja-link {
-  font-size: 12px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.best-investment-poe-ninja-link:hover {
-  color: var(--accent);
-  text-decoration: underline;
 }
 
 .investment-trend-wrap {
@@ -1465,6 +1502,15 @@
   color: var(--text);
 }
 
+/* Only shown for the synthetic "Avg." pair (see InvestmentTrend's own
+   averageCurrencyName prop) — "Avg." alone doesn't say what currency the
+   averaged rate is actually in, or that it's an average at all. */
+.investment-trend-tooltip-average-note {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text);
+}
+
 .investment-trend-tooltip-value-row {
   display: flex;
   align-items: flex-end;
@@ -1509,10 +1555,34 @@
   background: var(--surface-2);
   box-shadow: var(--shadow-float);
   pointer-events: none;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1.4;
   color: var(--text-h);
+}
+
+/* Wider than the default 260px — the no-data/low-volume messages below can
+   run long (item name + league name both inline), and wrapping those at
+   260px reads cramped. */
+.item-info-tooltip {
+  max-width: 320px;
+}
+
+.item-tooltip-name {
+  font-weight: 700;
+}
+
+.item-tooltip-category {
+  color: var(--text);
+}
+
+/* One line per league whose data has a problem (see InvestmentCard's own
+   activePair.leagueStatuses) — colored as an actual error rather than the
+   tooltip's normal text color, so a missing chart line reads as "here's
+   why", not just more info. */
+.item-tooltip-error {
+  margin-top: 4px;
+  color: var(--loss);
 }
 
 /* Wider than the default 260px — a list of failed items' names/URLs (see
@@ -1582,7 +1652,7 @@
 
 .best-investment-caption {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
 }
 
@@ -1639,7 +1709,7 @@
 }
 
 .pair-history-league-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;

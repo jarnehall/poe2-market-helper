@@ -14,10 +14,18 @@ use App\Domain\MarketData;
 // resolution step.
 final class InvestmentPayloadBuilder
 {
-    /** @param array{id?: string, name?: string, startDate?: string} $currentLeagueInfo */
+    /**
+     * @param array{id?: string, name?: string, startDate?: string} $currentLeagueInfo
+     * @param bool $averagePairSupported Whether this game's currency data
+     *   actually supports the "Average" pair-switcher option (see
+     *   MarketData::buildAveragePair) — resolved once in index.php from
+     *   which game the request is for, not branched on here (see that
+     *   file's own comment on why controllers/this class stay game-agnostic).
+     */
     public function __construct(
         private readonly PoeNinjaClient $poeNinjaClient,
         private readonly array $currentLeagueInfo,
+        private readonly bool $averagePairSupported = true,
     ) {
     }
 
@@ -38,19 +46,35 @@ final class InvestmentPayloadBuilder
      * actually did best over the current window. Must run before
      * augmentWithLiveLeague, so the live-league overlay below can also apply
      * to these alternate pairs, not just the main one.
+     *
+     * $minVolume defaults to 0 (no filtering) — see getAllPairsForItem's own
+     * doc comment on why FavoritesController's pins deliberately never pass
+     * a real one, unlike BestInvestmentsController.
+     *
+     * $lastDataDayByLeagueId defaults to null, computing it fresh (once,
+     * for this call) when the caller doesn't already have one handy —
+     * resolveRankedInvestments passes its own down instead, computed once
+     * up front rather than separately per batch (see that method's own
+     * comment), since $leagues never changes between batches.
      */
     public function attachAlternatePairs(
         array $investments,
         array $leagues,
         int $currentDayOfLeague,
         int $daysForward,
+        float $minVolume = 0,
+        ?array $lastDataDayByLeagueId = null,
     ): array {
+        $lastDataDayByLeagueId ??= MarketData::lastDataDayByLeagueId($leagues);
+
         foreach ($investments as &$investment) {
             $investment['pairs'] = MarketData::getAllPairsForItem(
                 $leagues,
                 $investment['item']['id'],
                 $currentDayOfLeague,
                 $daysForward,
+                $minVolume,
+                $lastDataDayByLeagueId,
             );
         }
         unset($investment);
@@ -299,8 +323,16 @@ final class InvestmentPayloadBuilder
         array $leagueIds,
         int $currentDayOfLeague,
         int $daysForward,
+        float $minVolume = 0,
     ): array {
         $checked = $this->shouldCheckLiveLeague($rankedPool, $leagueIds);
+
+        // Computed once up front — $leagues is the same for every batch
+        // below, so there's no reason to have attachAlternatePairs redo
+        // this same every-item-history scan on each one (see
+        // MarketData::lastDataDayByLeagueId's own comment on why it isn't
+        // just a `static` cache instead).
+        $lastDataDayByLeagueId = MarketData::lastDataDayByLeagueId($leagues);
 
         $investments = [];
         $attemptedTotal = 0;
@@ -318,7 +350,7 @@ final class InvestmentPayloadBuilder
             // Kept around (pre-drop) so failedItemDetails() below can still
             // look up a dropped item's own name/id — augmentWithLiveLeague's
             // own return value no longer has it.
-            $preDropBatch = $this->attachAlternatePairs($batch, $leagues, $currentDayOfLeague, $daysForward);
+            $preDropBatch = $this->attachAlternatePairs($batch, $leagues, $currentDayOfLeague, $daysForward, $minVolume, $lastDataDayByLeagueId);
             $survivedBatch = $this->augmentWithLiveLeague($preDropBatch, $leagueIds, $currentDayOfLeague, $daysForward);
 
             // $rankedPool only contains items whose *original* (pre-
@@ -408,8 +440,72 @@ final class InvestmentPayloadBuilder
         return null;
     }
 
-    public function toPayload(array $investment, array $leagues, int $currentDayOfLeague, int $daysBack, int $daysForward): array
+    public function toPayload(array $investment, array $leagues, array $currencyLeagues, int $currentDayOfLeague, int $daysBack, int $daysForward): array
     {
+        $realPairs = $investment['pairs'] ?? [];
+
+        $pairsPayload = array_map(
+            fn(array $pair): array => [
+                'pairId' => $pair['pairId'],
+                'pairName' => MarketData::getPairDisplayName($pair['pairId'], $leagues),
+                'pairImage' => MarketData::getPairImage($pair['pairId'], $leagues),
+                'percentChange' => $pair['percentChange'],
+                'leagueHistories' => $this->windowedLeagueHistories(
+                    $pair['leagueHistories'],
+                    $currentDayOfLeague,
+                    $daysBack,
+                    $daysForward,
+                ),
+                'leagueStatuses' => $this->leagueStatusesPayload($pair['leagueStatuses'] ?? []),
+            ],
+            $realPairs,
+        );
+
+        // Built from $realPairs (already through augmentWithLiveLeague by
+        // this point, if relevant — see resolveRankedInvestments) rather
+        // than earlier in the pipeline, so a live-league overlay is already
+        // baked into each pair's own leagueHistories and just flows through
+        // into the average like any other league would. Building it any
+        // earlier would also risk augmentWithLiveLeague's own per-pair
+        // poe.ninja lookup (by pairId) silently dropping this synthetic
+        // entry, since poe.ninja obviously has no 'average' pair. Skipped
+        // entirely for a game whose currency data doesn't actually support
+        // real cross-rate conversion (see $averagePairSupported's own doc
+        // comment) — showing the button anyway would silently just echo
+        // the highest-volume pair's own rate back, indistinguishable from a
+        // real average but not one.
+        $averagePair = $this->averagePairSupported
+            ? MarketData::buildAveragePair($realPairs, $currencyLeagues, $currentDayOfLeague, $investment['percentChange'] ?? null)
+            : null;
+        if ($averagePair !== null) {
+            array_unshift($pairsPayload, [
+                'pairId' => 'average',
+                'pairName' => 'Avg.',
+                // No icon — the frontend's pair-switcher button already
+                // falls back to showing the pair's name as plain text when
+                // pairImage is null (see InvestmentCard.tsx), which reads
+                // much more clearly here than reusing the primary pair's
+                // own icon would (that'd look like a plain duplicate of
+                // that pair's own button instead of a distinct option).
+                'pairImage' => null,
+                // The currency every other pair got converted into (see
+                // MarketData::buildAveragePair) — surfaced so the tooltip
+                // can spell out what the averaged rate is actually
+                // denominated in, since "Avg." alone doesn't say, and show
+                // its icon the same way a normal pair's tooltip does.
+                'averageCurrencyName' => MarketData::getPairDisplayName($averagePair['primaryPairId'], $leagues),
+                'averageCurrencyImage' => MarketData::getPairImage($averagePair['primaryPairId'], $leagues),
+                'percentChange' => $averagePair['percentChange'],
+                'leagueHistories' => $this->windowedLeagueHistories(
+                    $averagePair['leagueHistories'],
+                    $currentDayOfLeague,
+                    $daysBack,
+                    $daysForward,
+                ),
+                'leagueStatuses' => $this->leagueStatusesPayload($averagePair['leagueStatuses'] ?? []),
+            ]);
+        }
+
         return [
             'item' => $investment['item'],
             'pairId' => $investment['pairId'],
@@ -433,28 +529,16 @@ final class InvestmentPayloadBuilder
                 $daysBack,
                 $daysForward,
             ),
-            // Every pair this item has data for (see attachAlternatePairs) —
-            // lets the frontend switch a card's chart between them without a
-            // refetch, each with its own windowed percentChange so the
-            // switcher buttons can show which pair actually improved most.
-            // No per-league leagueChanges breakdown here, unlike the ranked/
-            // pinned pair above — that breakdown is specifically about which
-            // *leagues* agree, not relevant to "which pair is this".
-            'pairs' => array_map(
-                fn(array $pair): array => [
-                    'pairId' => $pair['pairId'],
-                    'pairName' => MarketData::getPairDisplayName($pair['pairId'], $leagues),
-                    'pairImage' => MarketData::getPairImage($pair['pairId'], $leagues),
-                    'percentChange' => $pair['percentChange'],
-                    'leagueHistories' => $this->windowedLeagueHistories(
-                        $pair['leagueHistories'],
-                        $currentDayOfLeague,
-                        $daysBack,
-                        $daysForward,
-                    ),
-                ],
-                $investment['pairs'] ?? [],
-            ),
+            // Every pair this item has data for (see attachAlternatePairs),
+            // plus a synthetic leading "Average" entry once there's more
+            // than one (see buildAveragePair above) — lets the frontend
+            // switch a card's chart between them without a refetch, each
+            // with its own windowed percentChange so the switcher buttons
+            // can show which pair actually improved most. No per-league
+            // leagueChanges breakdown here, unlike the ranked/pinned pair
+            // above — that breakdown is specifically about which *leagues*
+            // agree, not relevant to "which pair is this".
+            'pairs' => $pairsPayload,
         ];
     }
 
@@ -472,6 +556,21 @@ final class InvestmentPayloadBuilder
                 ),
             ],
             $leagueHistories,
+        );
+    }
+
+    /**
+     * Reshapes MarketData::getAllPairsForItem/buildAveragePair's own
+     * leagueStatuses (keyed by the full league array) into the plain
+     * {leagueId, status} shape the frontend actually needs — used by the
+     * item card's title tooltip to explain a missing chart line ('no-data'
+     * or 'low-volume') rather than leaving it unexplained.
+     */
+    private function leagueStatusesPayload(array $leagueStatuses): array
+    {
+        return array_map(
+            fn(array $status): array => ['leagueId' => $status['league']['id'], 'status' => $status['status']],
+            $leagueStatuses,
         );
     }
 

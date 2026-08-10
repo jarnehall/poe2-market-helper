@@ -108,6 +108,20 @@ body {
   box-sizing: border-box;
 }
 
+/* Form controls don't inherit font-family from their ancestors by
+   default — the browser's own UA stylesheet gives them its native UI font
+   instead (commonly Arial), regardless of what --sans is set to
+   everywhere else. Without this, every <button>/<input>/<select>/
+   <textarea> in the app would render in that default rather than Roboto,
+   unless it happened to set its own font-family explicitly (as a handful
+   of buttons already did, one at a time, before this rule existed). */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 h1,
 h2,
 h3 {
@@ -134,7 +148,7 @@ h1 {
 }
 
 h2 {
-  font-size: 22px;
+  font-size: 16px;
   margin: 0 0 12px;
 }
 

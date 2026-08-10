@@ -187,6 +187,274 @@ check(($best[0]['item']['id'] ?? null) === 'chaos', 'the ranked investment is fo
 check(($best[0]['pairId'] ?? null) === 'divine', 'the higher-performing pair (divine, +100%) is kept over the lower one (exalted, +20%)');
 check(closeTo($best[0]['percentChange'] ?? null, 100.0), 'the kept pair\'s percent change is the divine pair\'s own window change (day3->day5, ignoring day1)');
 
+// --- getRankedInvestments/getAllPairsForItem: minVolume is checked per ---
+// --- (pair, league), not once per pair averaged across leagues — a     ---
+// --- thin league doesn't get to ride along on a healthier sibling's    ---
+// --- volume, and isn't just excluded from the *ranking* but from the   ---
+// --- chart/percentChange/leagueChanges entirely.                       ---
+
+$healthyLeague = [
+    'id' => 'healthy-league',
+    'name' => 'Healthy League',
+    'color' => '#00ff00',
+    'startDate' => $leagueStart,
+    'itemEntries' => [[
+        'item' => ['id' => 'widget3', 'name' => 'Widget 3', 'image' => '/widget3.png', 'category' => 'Currency', 'detailsId' => 'widget3'],
+        'pairs' => [[
+            'id' => 'chaos',
+            'rate' => 20.0,
+            'volumePrimaryValue' => 100,
+            'history' => [
+                ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 20.0, 'volumePrimaryValue' => 100],
+                ['timestamp' => '2026-01-03T00:00:00Z', 'rate' => 10.0, 'volumePrimaryValue' => 100],
+            ],
+        ]],
+        'core' => [
+            'items' => [['id' => 'chaos', 'name' => 'Chaos Orb', 'image' => '/chaos.png', 'category' => 'Currency', 'detailsId' => 'chaos-orb']],
+            'rates' => [],
+            'primary' => 'chaos',
+            'secondary' => null,
+        ],
+    ]],
+];
+// Same item/pair, but a wildly different (+900%) change and volume of only
+// 1 — if this ever leaked into the average despite being below minVolume,
+// the resulting percentChange would be nowhere near the healthy league's
+// own +100%, making a leak obvious rather than needing a razor-thin
+// tolerance to catch.
+$thinLeague = [
+    'id' => 'thin-league',
+    'name' => 'Thin League',
+    'color' => '#ff0000',
+    'startDate' => $leagueStart,
+    'itemEntries' => [[
+        'item' => ['id' => 'widget3', 'name' => 'Widget 3', 'image' => '/widget3.png', 'category' => 'Currency', 'detailsId' => 'widget3'],
+        'pairs' => [[
+            'id' => 'chaos',
+            'rate' => 100.0,
+            'volumePrimaryValue' => 1,
+            'history' => [
+                ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 100.0, 'volumePrimaryValue' => 1],
+                ['timestamp' => '2026-01-03T00:00:00Z', 'rate' => 10.0, 'volumePrimaryValue' => 1],
+            ],
+        ]],
+        'core' => [
+            'items' => [['id' => 'chaos', 'name' => 'Chaos Orb', 'image' => '/chaos.png', 'category' => 'Currency', 'detailsId' => 'chaos-orb']],
+            'rates' => [],
+            'primary' => 'chaos',
+            'secondary' => null,
+        ],
+    ]],
+];
+
+$volumeFilteredRanked = MarketData::getRankedInvestments(
+    [$healthyLeague, $thinLeague],
+    currentDayOfLeague: 3,
+    daysForward: 2,
+    minVolume: 10,
+);
+
+check(count($volumeFilteredRanked) === 1, 'widget3 still qualifies overall (via healthy-league alone)');
+check(
+    closeTo($volumeFilteredRanked[0]['percentChange'] ?? null, 100.0),
+    'percentChange is healthy-league\'s own +100%, not dragged toward thin-league\'s +900% (volume 1, below minVolume 10)',
+);
+check(
+    count($volumeFilteredRanked[0]['leagueChanges']) === 1
+        && ($volumeFilteredRanked[0]['leagueChanges'][0]['league']['id'] ?? null) === 'healthy-league',
+    'leagueChanges has exactly one entry (healthy-league) — thin-league is excluded, not just outvoted',
+);
+check(
+    count($volumeFilteredRanked[0]['leagueHistories']) === 1
+        && ($volumeFilteredRanked[0]['leagueHistories'][0]['league']['id'] ?? null) === 'healthy-league',
+    'leagueHistories (the chart\'s own data source) also excludes thin-league entirely — no line drawn for it',
+);
+
+$volumeFilteredPairs = MarketData::getAllPairsForItem(
+    [$healthyLeague, $thinLeague],
+    'widget3',
+    currentDayOfLeague: 3,
+    daysForward: 2,
+    minVolume: 10,
+);
+check(
+    count($volumeFilteredPairs) === 1 && count($volumeFilteredPairs[0]['leagueHistories']) === 1,
+    'getAllPairsForItem applies the same per-league minVolume filter to the pair-switcher\'s own alternate-pair data',
+);
+
+$unfilteredPairs = MarketData::getAllPairsForItem(
+    [$healthyLeague, $thinLeague],
+    'widget3',
+    currentDayOfLeague: 3,
+    daysForward: 2,
+);
+check(
+    count($unfilteredPairs[0]['leagueHistories']) === 2,
+    'getAllPairsForItem with no minVolume argument (favorites/pins\' own call site) keeps both leagues, unfiltered',
+);
+
+// --- getAllPairsForItem/getRankedInvestments: a missing snapshot on the ---
+// --- exact pivot day alone must not exclude an otherwise well-covered   ---
+// --- window — a lower-liquidity league doesn't necessarily get a fresh  ---
+// --- poe.ninja snapshot every single day (this was a real regression:   ---
+// --- checking volumeFromRows *only* on currentDayOfLeague meant one     ---
+// --- gap there could drop a league that had perfectly good data on the  ---
+// --- days immediately around it).                                      ---
+
+$gapLeague = [
+    'id' => 'gap-league',
+    'name' => 'Gap League',
+    'color' => '#333333',
+    'startDate' => $leagueStart,
+    'itemEntries' => [[
+        'item' => ['id' => 'widget4', 'name' => 'Widget 4', 'image' => '/widget4.png', 'category' => 'Currency', 'detailsId' => 'widget4'],
+        'pairs' => [[
+            'id' => 'chaos',
+            'rate' => 20.0,
+            'volumePrimaryValue' => 50,
+            // Deliberately no day-3 (2026-01-03, i.e. currentDayOfLeague
+            // below) entry at all — simulating a pair that simply didn't
+            // trade (so got no poe.ninja snapshot) on that one specific
+            // day, despite trading fine on the days around it.
+            'history' => [
+                ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 20.0, 'volumePrimaryValue' => 50],
+                ['timestamp' => '2026-01-04T00:00:00Z', 'rate' => 15.0, 'volumePrimaryValue' => 50],
+            ],
+        ]],
+        'core' => [
+            'items' => [['id' => 'chaos', 'name' => 'Chaos Orb', 'image' => '/chaos.png', 'category' => 'Currency', 'detailsId' => 'chaos-orb']],
+            'rates' => [],
+            'primary' => 'chaos',
+            'secondary' => null,
+        ],
+    ]],
+];
+
+$gapPairs = MarketData::getAllPairsForItem(
+    [$gapLeague],
+    'widget4',
+    currentDayOfLeague: 3,
+    daysForward: 2,
+    minVolume: 10,
+);
+check(
+    count($gapPairs) === 1 && count($gapPairs[0]['leagueHistories']) === 1,
+    'a missing snapshot on the exact pivot day (day 3) doesn\'t exclude the league — day 4/5 in the same window still have volume 50, clearing minVolume 10',
+);
+
+$gapPairsHighVolume = MarketData::getAllPairsForItem(
+    [$gapLeague],
+    'widget4',
+    currentDayOfLeague: 3,
+    daysForward: 2,
+    minVolume: 1000,
+);
+check(
+    count($gapPairsHighVolume[0]['leagueHistories']) === 0,
+    'the same league is still correctly excluded when its real (windowed) volume genuinely doesn\'t clear a higher minVolume',
+);
+
+// --- lastDataDayByLeagueId / getAllPairsForItem: a league with no data ---
+// --- anywhere past currentDayOfLeague reports 'ended', not a bare       ---
+// --- 'no-data', for an item that simply never appears there.            ---
+
+$activeLeagueForEndedTest = [
+    'id' => 'active-league-for-ended-test',
+    'name' => 'Active League',
+    'color' => '#00aaff',
+    'startDate' => $leagueStart,
+    'itemEntries' => [[
+        'item' => ['id' => 'widget5', 'name' => 'Widget 5', 'image' => '/widget5.png', 'category' => 'Currency', 'detailsId' => 'widget5'],
+        'pairs' => [[
+            'id' => 'chaos',
+            'rate' => 10.0,
+            'volumePrimaryValue' => 100,
+            'history' => [
+                ['timestamp' => '2026-01-12T00:00:00Z', 'rate' => 12.0, 'volumePrimaryValue' => 100],
+                ['timestamp' => '2026-01-10T00:00:00Z', 'rate' => 10.0, 'volumePrimaryValue' => 100],
+            ],
+        ]],
+        'core' => [
+            'items' => [['id' => 'chaos', 'name' => 'Chaos Orb', 'image' => '/chaos.png', 'category' => 'Currency', 'detailsId' => 'chaos-orb']],
+            'rates' => [],
+            'primary' => 'chaos',
+            'secondary' => null,
+        ],
+    ]],
+];
+// widget5 never appears here at all — only a *different* item does, whose
+// own last trade (day 5) is what lastDataDayByLeagueId should find as this
+// league's own overall last active day.
+$endedLeague = [
+    'id' => 'ended-league',
+    'name' => 'Ended League',
+    'color' => '#555555',
+    'startDate' => $leagueStart,
+    'itemEntries' => [[
+        'item' => ['id' => 'other-item', 'name' => 'Other Item', 'image' => '/other.png', 'category' => 'Currency', 'detailsId' => 'other-item'],
+        'pairs' => [[
+            'id' => 'chaos',
+            'rate' => 10.0,
+            'volumePrimaryValue' => 100,
+            'history' => [
+                ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 10.0, 'volumePrimaryValue' => 100],
+            ],
+        ]],
+        'core' => [
+            'items' => [['id' => 'chaos', 'name' => 'Chaos Orb', 'image' => '/chaos.png', 'category' => 'Currency', 'detailsId' => 'chaos-orb']],
+            'rates' => [],
+            'primary' => 'chaos',
+            'secondary' => null,
+        ],
+    ]],
+];
+
+$lastDataDays = MarketData::lastDataDayByLeagueId([$activeLeagueForEndedTest, $endedLeague]);
+check(
+    ($lastDataDays['ended-league'] ?? null) === 5,
+    'lastDataDayByLeagueId finds day 5 as ended-league\'s own last active day, from a completely different item\'s own history',
+);
+
+$pastEndPairs = MarketData::getAllPairsForItem(
+    [$activeLeagueForEndedTest, $endedLeague],
+    'widget5',
+    currentDayOfLeague: 10,
+    daysForward: 2,
+    minVolume: 0,
+    lastDataDayByLeagueId: $lastDataDays,
+);
+$pastEndStatuses = $pastEndPairs[0]['leagueStatuses'] ?? [];
+$pastEndEndedStatus = null;
+foreach ($pastEndStatuses as $status) {
+    if ($status['league']['id'] === 'ended-league') {
+        $pastEndEndedStatus = $status['status'];
+    }
+}
+check(
+    $pastEndEndedStatus === 'ended',
+    'day 10 is past ended-league\'s own last active day (5) — widget5\'s absence there reports \'ended\', not a bare \'no-data\'',
+);
+
+$beforeEndPairs = MarketData::getAllPairsForItem(
+    [$activeLeagueForEndedTest, $endedLeague],
+    'widget5',
+    currentDayOfLeague: 3,
+    daysForward: 2,
+    minVolume: 0,
+    lastDataDayByLeagueId: $lastDataDays,
+);
+$beforeEndStatuses = $beforeEndPairs[0]['leagueStatuses'] ?? [];
+$beforeEndStatus = null;
+foreach ($beforeEndStatuses as $status) {
+    if ($status['league']['id'] === 'ended-league') {
+        $beforeEndStatus = $status['status'];
+    }
+}
+check(
+    $beforeEndStatus === 'no-data',
+    'day 3 is still before ended-league\'s own last active day (5) — widget5\'s absence there is a plain \'no-data\', the league hasn\'t ended yet from this viewpoint',
+);
+
 // --- getBestInvestmentsForWindow: $useAveragePairs averages every ---
 // --- qualifying pair's change instead of keeping only the best one ---
 
@@ -584,6 +852,101 @@ check(in_array('divine', $allPairIds, true) && in_array('exalted', $allPairIds, 
 check(closeTo($allPairsById['divine']['percentChange'] ?? null, 100.0), 'each pair carries its own windowed percent change (divine, +100%) — not just the ranked winner\'s');
 check(closeTo($allPairsById['exalted']['percentChange'] ?? null, 20.0), 'exalted keeps its own (lower, non-winning) percent change too, unlike getBestInvestmentsForWindow which would discard it');
 check(MarketData::getAllPairsForItem([$league], 'unknown-item', currentDayOfLeague: 3, daysForward: 2) === [], 'an item with no entry in any league yields no pairs at all');
+
+// --- buildAveragePair: converts every pair into the highest-volume pair's ---
+// --- own currency before averaging, instead of averaging raw rates that ---
+// --- are each on a different, incompatible scale.                       ---
+
+$avgLeague = [
+    'id' => 'avg-league',
+    'name' => 'Avg League',
+    'color' => '#222222',
+    'startDate' => $leagueStart,
+];
+
+// chaos: the higher-volume pair (1000 vs exalted's 10) — the currency
+// buildAveragePair should convert everything else into.
+$chaosPair = [
+    'pairId' => 'chaos',
+    'percentChange' => 100.0,
+    'leagueHistories' => [[
+        'league' => $avgLeague,
+        'history' => [
+            ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 20.0, 'volumePrimaryValue' => 1000],
+            ['timestamp' => '2026-01-03T00:00:00Z', 'rate' => 10.0, 'volumePrimaryValue' => 1000],
+        ],
+    ]],
+];
+$exaltedPair = [
+    'pairId' => 'exalted',
+    'percentChange' => 50.0,
+    'leagueHistories' => [[
+        'league' => $avgLeague,
+        'history' => [
+            ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 1.5, 'volumePrimaryValue' => 10],
+            ['timestamp' => '2026-01-03T00:00:00Z', 'rate' => 1.0, 'volumePrimaryValue' => 10],
+        ],
+    ]],
+];
+
+// Exalted Orb's own cross-rate against Chaos Orb (flat: 1 exalted = 5
+// chaos) — lives in the currency category's own data, looked up
+// independently of whichever categories the actual request selected (see
+// LeagueRepository::loadCurrencyEntries).
+$avgCurrencyLeagues = [[
+    'id' => 'avg-league',
+    'itemEntries' => [[
+        'item' => ['id' => 'exalted', 'name' => 'Exalted Orb', 'image' => '/exalted.png', 'category' => 'Currency', 'detailsId' => 'exalted-orb'],
+        'pairs' => [[
+            'id' => 'chaos',
+            'rate' => 5.0,
+            'volumePrimaryValue' => 500,
+            'history' => [
+                ['timestamp' => '2026-01-05T00:00:00Z', 'rate' => 5.0, 'volumePrimaryValue' => 500],
+                ['timestamp' => '2026-01-03T00:00:00Z', 'rate' => 5.0, 'volumePrimaryValue' => 500],
+            ],
+        ]],
+    ]],
+]];
+
+check(
+    MarketData::buildAveragePair([$chaosPair], $avgCurrencyLeagues, currentDayOfLeague: 3, percentChange: 42.0) === null,
+    'buildAveragePair returns null for a single pair — nothing to average',
+);
+
+$average = MarketData::buildAveragePair([$chaosPair, $exaltedPair], $avgCurrencyLeagues, currentDayOfLeague: 3, percentChange: 42.0);
+
+check($average !== null, 'buildAveragePair returns a synthetic pair for two real pairs');
+check(($average['primaryPairId'] ?? null) === 'chaos', 'the higher-volume pair (chaos, 1000 vs exalted\'s 10) is picked as the currency to convert into');
+check(($average['percentChange'] ?? null) === 42.0, 'percentChange is passed through as-is (the investment\'s own already-averaged headline number), not recomputed from the converted rates');
+
+$averageRows = MarketData::getAllHistoryRows($average['leagueHistories'][0]['history'] ?? [], $leagueStart, currentDayOfLeague: 3);
+$averageRateByDay = [];
+foreach ($averageRows as $row) {
+    $averageRateByDay[$row['dayOfLeague']] = $row['entry']['rate'];
+}
+check(
+    closeTo($averageRateByDay[3] ?? null, 7.5),
+    'day 3: chaos\'s own 10 averaged with exalted\'s 1 converted into chaos terms (1 exalted = 5 chaos, so 1*5=5) -> (10+5)/2 = 7.5',
+);
+check(
+    closeTo($averageRateByDay[5] ?? null, 13.75),
+    'day 5: chaos\'s own 20 averaged with exalted\'s 1.5 converted (1.5*5=7.5) -> (20+7.5)/2 = 13.75',
+);
+
+// No currency data at all for the exalted/chaos pairing — the average
+// silently falls back to just the primary's own rate for every day, rather
+// than erroring or producing no average at all.
+$noConversion = MarketData::buildAveragePair([$chaosPair, $exaltedPair], [], currentDayOfLeague: 3, percentChange: 42.0);
+$noConversionRows = MarketData::getAllHistoryRows($noConversion['leagueHistories'][0]['history'] ?? [], $leagueStart, currentDayOfLeague: 3);
+$noConversionRateByDay = [];
+foreach ($noConversionRows as $row) {
+    $noConversionRateByDay[$row['dayOfLeague']] = $row['entry']['rate'];
+}
+check(
+    closeTo($noConversionRateByDay[3] ?? null, 10.0) && closeTo($noConversionRateByDay[5] ?? null, 20.0),
+    'with no currency data available to convert exalted\'s rate at all, the average falls back to just the primary (chaos) pair\'s own rate',
+);
 
 // --- getInvestmentsForPins: favorites/pins bypass ranking, unlike getBestInvestmentsForWindow ---
 

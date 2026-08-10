@@ -6,23 +6,11 @@ import LeagueBadges from "./LeagueBadges";
 function SkeletonCard() {
   return (
     <li className="best-investment-card best-investment-card-skeleton">
-      <div className="best-investment-card-header">
-        <div className="skeleton-block skeleton-image" />
-        <div className="best-investment-info">
-          <div className="skeleton-block skeleton-text skeleton-text-name" />
-          <div className="skeleton-block skeleton-text-category" />
-        </div>
-      </div>
+      <div className="skeleton-block skeleton-header" />
       <div className="skeleton-block skeleton-chart" />
       <div className="best-investment-versus-row">
-        <div className="skeleton-block skeleton-text skeleton-text-versus" />
-        <div className="skeleton-block skeleton-text skeleton-text-badge" />
-      </div>
-      <div className="best-investment-footer">
-        <div className="best-investment-change-group">
-          <div className="skeleton-block skeleton-text skeleton-text-change" />
-        </div>
-        <div className="skeleton-block skeleton-text skeleton-text-link" />
+        <div className="skeleton-block skeleton-text-versus" />
+        <div className="skeleton-block skeleton-text-badge" />
       </div>
     </li>
   );

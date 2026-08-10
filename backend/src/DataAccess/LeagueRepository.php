@@ -261,6 +261,50 @@ final class LeagueRepository
     }
 
     /**
+     * Leagues narrowed to only the given league ids, with itemEntries loaded
+     * from the "Currency" category file alone, every pair kept (not
+     * narrowed by any pairCurrency selection) — unlike loadFiltered(), this
+     * ignores the request's own category selection entirely. Used purely to
+     * look up cross-rates between currencies (see MarketData::
+     * buildAveragePair's "Average" pair-switcher option), which needs the
+     * hub currencies' (Chaos/Divine/Exalted Orb, etc.) own rates against
+     * each other regardless of whether "Currency" happens to be among the
+     * categories the user actually selected. A league whose folder has no
+     * currency.json at all (shouldn't happen for a real league, but not
+     * this method's problem to enforce) just comes back with no itemEntries
+     * rather than erroring.
+     */
+    public function loadCurrencyEntries(array $leagueIds): array
+    {
+        $result = [];
+
+        foreach ($this->leagueConfigs as $config) {
+            if (!in_array($config['id'], $leagueIds, true) || $config['folder'] === null) {
+                continue;
+            }
+
+            $path = $this->dataDir . '/' . $config['folder'] . '/' . self::filenameFromCategory('Currency');
+            $itemEntries = [];
+            if (is_file($path)) {
+                $entries = json_decode(file_get_contents($path), true);
+                if (is_array($entries)) {
+                    $itemEntries = $entries;
+                }
+            }
+
+            $result[] = [
+                'id' => $config['id'],
+                'name' => $config['name'],
+                'color' => $config['color'],
+                'startDate' => $config['startDate'],
+                'itemEntries' => $itemEntries,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
      * Every distinct item across every league/category — the catalog the
      * favorites search box matches against, deliberately not narrowed by any
      * league/category/pairCurrency selection (same "always find it"
