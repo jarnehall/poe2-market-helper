@@ -1019,7 +1019,7 @@ check(
     'a POE1-scoped repository never sees a POE2 league id, even though both games share one leagues.php',
 );
 check(
-    $poe2Repo->leagueIds() === ['runes-of-aldur', 'fate-of-the-vaal', 'rise-of-the-abyssal'],
+    $poe2Repo->leagueIds() === ['conquerors-of-wraeclast', 'forbidden-rites', 'runes-of-aldur', 'fate-of-the-vaal', 'rise-of-the-abyssal'],
     'a POE2-scoped repository is unaffected by POE1 existing alongside it',
 );
 

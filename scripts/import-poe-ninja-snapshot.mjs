@@ -73,10 +73,18 @@ function categoryToFilename(category) {
   return category.toLowerCase().replace(/ /g, "-") + ".json";
 }
 
-async function fetchJson(url) {
+async function fetchJson(url, attempt = 0) {
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
   });
+  // poe.ninja rate-limits bursts with 429 — wait (Retry-After if given,
+  // else exponential backoff) and retry rather than silently dropping items.
+  if (response.status === 429 && attempt < 6) {
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const delayMs = retryAfter > 0 ? retryAfter * 1000 : 2000 * 2 ** attempt;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    return fetchJson(url, attempt + 1);
+  }
   if (!response.ok) {
     throw new Error(`${response.status} ${response.statusText}`);
   }
@@ -118,7 +126,10 @@ async function main() {
   const overview = await fetchJson(
     `${baseUrl}/overview?${new URLSearchParams({ league: itemListLeagueName, type })}`,
   );
-  const itemIds = overview.items.map((item) => item.id);
+  // poe.ninja's `details` endpoint takes each item's `detailsId`, not its
+  // (shorter, sometimes-ambiguous) `id` — most items have the two equal, but
+  // e.g. Currency's "alch" (id) is only found as "orb-of-alchemy" (detailsId).
+  const itemIds = overview.items.map((item) => item.detailsId ?? item.id);
   console.log(
     `Found ${itemIds.length} items. Fetching details from ${leagueName} (concurrency ${CONCURRENCY})...`,
   );

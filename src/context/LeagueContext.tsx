@@ -18,9 +18,9 @@ interface LeagueContextValue {
   selectedLeagues: LeagueMeta[]
   isLeagueSelected: (leagueId: string) => boolean
   toggleLeague: (leagueId: string) => void
-  // True when the selection already matches the default (every selectable
-  // league) — lets a "Reset all filters" control disable itself rather
-  // than being a no-op.
+  // True when the selection already matches the default (the 3 most
+  // recently started permanent leagues) — lets a "Reset all filters"
+  // control disable itself rather than being a no-op.
   isDefaultSelection: boolean
   resetLeagues: () => void
   // Which league is currently "focused" for chart-highlighting purposes —
@@ -58,11 +58,18 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
   const selectableLeagues = useMemo(() => leagues.filter((league) => !league.isLive), [leagues])
   const liveLeague = useMemo(() => leagues.find((league) => league.isLive) ?? null, [leagues])
 
-  // Every selectable league, not just the first — falls back to the live
+  // The 3 most recently started permanent leagues — capped rather than
+  // "every selectable league" so the default doesn't keep growing forever
+  // as more completed leagues pile up over time. Falls back to the live
   // league alone in the (real-world impossible today, but not type-
   // guaranteed) case where a game has no static leagues at all yet.
   const defaultLeagueIds = useMemo(() => {
-    if (selectableLeagues.length > 0) return selectableLeagues.map((league) => league.id)
+    if (selectableLeagues.length > 0) {
+      return [...selectableLeagues]
+        .sort((a, b) => (b.startDate > a.startDate ? 1 : b.startDate < a.startDate ? -1 : 0))
+        .slice(0, 3)
+        .map((league) => league.id)
+    }
     return leagues[0] ? [leagues[0].id] : []
   }, [selectableLeagues, leagues])
 
@@ -91,8 +98,9 @@ export function LeagueProvider({ children }: { children: ReactNode }) {
   )
 
   // Mirrors the URL the same way FiltersContext does — removed entirely
-  // when it matches the default (every selectable league) rather than the
-  // current selection, so the URL only carries what's actually non-default.
+  // when it matches the default (the 3 most recently started permanent
+  // leagues) rather than the current selection, so the URL only carries
+  // what's actually non-default.
   useEffect(() => {
     setUrlParams({
       [LEAGUES_URL_KEY]: sameElements(selectedLeagueIds, defaultLeagueIds) ? null : selectedLeagueIds.join(','),

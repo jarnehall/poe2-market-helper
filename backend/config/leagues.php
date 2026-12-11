@@ -32,7 +32,9 @@ declare(strict_types=1);
 // until whichever day its own history actually begins.
 return [
     'poe2' => [
-        ['id' => 'runes-of-aldur', 'name' => 'Runes of Aldur', 'color' => '#dac74d', 'folder' => null],
+        ['id' => 'conquerors-of-wraeclast', 'name' => 'Conquerors of Wraeclast', 'color' => '#3a86ff', 'folder' => null],
+        ['id' => 'forbidden-rites', 'name' => 'Forbidden Rites', 'color' => '#d1495b', 'folder' => 'forbidden-rites', 'startDate' => '2026-09-04T20:00:00Z'],
+        ['id' => 'runes-of-aldur', 'name' => 'Runes of Aldur', 'color' => '#dac74d', 'folder' => 'runes-of-aldur', 'startDate' => '2026-05-29T20:00:00Z'],
         ['id' => 'fate-of-the-vaal', 'name' => 'Fate of the Vaal', 'color' => '#af15a3', 'folder' => 'fate-of-the-vaal', 'startDate' => '2025-12-12T19:00:00Z'],
         ['id' => 'rise-of-the-abyssal', 'name' => 'Rise of the Abyssal', 'color' => '#28bc9c', 'folder' => 'rise-of-the-abyssal', 'startDate' => '2025-08-29T20:00:00Z'],
     ],

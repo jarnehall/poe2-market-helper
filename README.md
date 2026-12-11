@@ -1,3 +1,24 @@
+# PoE Market Guide
+
+## Running locally
+
+Requires Node and PHP. Run `npm install` once, then start the backend and frontend in two terminals:
+
+```bash
+npm run backend:dev   # PHP API on http://localhost:8080
+npm run dev           # Vite frontend on http://localhost:5173 (proxies /api to :8080)
+```
+
+Open http://localhost:5173.
+
+Prod-like setup (builds the frontend, then serves both from PHP on http://localhost:8080):
+
+```bash
+npm run backend:prod
+```
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
