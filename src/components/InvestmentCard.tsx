@@ -3,18 +3,11 @@ import { useGame } from "../context/GameContext";
 import { useLeague } from "../context/LeagueContext";
 import { useMeta } from "../context/MetaContext";
 import { changeClass, formatPercentChange, singularizeCategory } from "../lib/format";
-import { getImageUrl, getWindowPercentChangeForLeague } from "../lib/marketData";
+import { getImageUrl, getPoeNinjaUrl, getWindowPercentChangeForLeague } from "../lib/marketData";
 import type { BestInvestment as BestInvestmentEntry, FavoriteItem } from "../types";
 import FavoriteStar from "./FavoriteStar";
 import InvestmentTrend from "./InvestmentTrend";
 import Tooltip from "./Tooltip";
-
-// poe.ninja's item-page category slug is the category name kebab-cased,
-// except for these POE2 categories whose site slug differs.
-const POE_NINJA_CATEGORY_SLUGS: Record<string, string> = {
-  "Lineage Gems": "lineage-support-gems",
-  Abyss: "abyssal-bones",
-};
 
 function InvestmentCard({
   investment,
@@ -33,13 +26,7 @@ function InvestmentCard({
 }) {
   const { leagues, currentLeague } = useMeta();
   const { game } = useGame();
-  // e.g. https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency/divine-orb
-  const poeNinjaUrl = `https://poe.ninja/${game}/economy/${currentLeague.poeNinjaLeague
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "")}/${
-    POE_NINJA_CATEGORY_SLUGS[investment.item.category] ??
-    investment.item.category.toLowerCase().replace(/ /g, "-")
-  }/${investment.item.detailsId}`;
+  const poeNinjaUrl = getPoeNinjaUrl(investment.item, currentLeague.poeNinjaLeague, game);
   const { hoveredLeagueId } = useLeague();
   const leagueById = new Map(leagues.map((league) => [league.id, league]));
 

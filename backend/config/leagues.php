@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Static league config, keyed by game ('poe1'/'poe2') — display name/color
+// Static league config, keyed by game (only 'poe2') — display name/color
 // aren't derivable from the data files themselves, and the set of leagues
 // doesn't change per-request. Mirrors the old frontend LEAGUES constant in
 // src/lib/marketData.ts. Which game a request is scoped to is resolved once,
@@ -37,18 +37,5 @@ return [
         ['id' => 'runes-of-aldur', 'name' => 'Runes of Aldur', 'color' => '#dac74d', 'folder' => 'runes-of-aldur', 'startDate' => '2026-05-29T20:00:00Z'],
         ['id' => 'fate-of-the-vaal', 'name' => 'Fate of the Vaal', 'color' => '#af15a3', 'folder' => 'fate-of-the-vaal', 'startDate' => '2025-12-12T19:00:00Z'],
         ['id' => 'rise-of-the-abyssal', 'name' => 'Rise of the Abyssal', 'color' => '#28bc9c', 'folder' => 'rise-of-the-abyssal', 'startDate' => '2025-08-29T20:00:00Z'],
-    ],
-    'poe1' => [
-        // poe.ninja's own `league` query value for this league is just
-        // "Allflame", not its full display name — confirmed via
-        // https://poe.ninja/poe1/api/economy/exchange/current/details?league=Allflame&type=Currency&id=hinekoras-lock
-        // (the display name 404s on every item). 'poeNinjaLeague' lets
-        // public/index.php build PoeNinjaClient with the right query value
-        // without changing what's shown in the UI — see its lookup there.
-        // Not read anywhere else, so it's harmless (and un-transmitted to
-        // the frontend) for the leagues that don't need it, like POE2's.
-        ['id' => 'curse-of-the-allflame', 'name' => 'Curse of the Allflame', 'color' => '#dac74d', 'folder' => null, 'poeNinjaLeague' => 'Allflame'],
-        ['id' => 'mirage', 'name' => 'Mirage', 'color' => '#7c4dff', 'folder' => 'mirage', 'startDate' => '2026-03-06T19:00:00Z'],
-        ['id' => 'keepers-of-the-flame', 'name' => 'Keepers of the Flame', 'color' => '#c0392b', 'folder' => 'keepers-of-the-flame', 'startDate' => '2025-10-31T19:00:00Z'],
     ],
 ];

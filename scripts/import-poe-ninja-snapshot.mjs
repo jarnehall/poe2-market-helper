@@ -7,11 +7,11 @@
 // with real dated rate history) — poe.ninja's own `details` endpoint returns
 // that shape directly, no reshaping needed.
 //
-// Usage: node scripts/import-poe-ninja-snapshot.mjs <poe1|poe2> <leagueFolder> <leagueName> <category> [itemListLeagueName]
-//   node scripts/import-poe-ninja-snapshot.mjs poe1 mirage Mirage Currency
+// Usage: node scripts/import-poe-ninja-snapshot.mjs poe2 <leagueFolder> <leagueName> <category> [itemListLeagueName]
+//   node scripts/import-poe-ninja-snapshot.mjs poe2 forbidden-rites "Forbidden Rites" Currency
 // <leagueFolder> is the on-disk slug (data/<game>/<leagueFolder>/..., matches
 // leagues.php's 'folder'/'id'); <leagueName> is poe.ninja's own league query
-// value (its real display name, e.g. "Mirage" or "Fate of the Vaal" — poe.ninja
+// value (its real display name, e.g. "Fate of the Vaal" — poe.ninja
 // rejects a lowercase/slugified league name with an empty item list rather
 // than an error, so this must be exact).
 //
@@ -26,10 +26,9 @@
 // fetched for — e.g. re-ingesting an old completed league's Currency using
 // the current live league's item list, since poe.ninja's own per-league
 // item sets drift (some items in an old league's overview no longer exist
-// today, and vice versa): `... poe1 mirage Mirage Currency Allflame` still
-// pulls Mirage's own historical rates/history for each item, just enumerated
-// from Allflame's current item list instead of Mirage's own (narrower/wider,
-// whichever it happens to be) list at ingestion time.
+// today, and vice versa): `... poe2 runes-of-aldur "Runes of Aldur" Currency
+// "Forbidden Rites"` still pulls Runes of Aldur's own history for each item,
+// just enumerated from Forbidden Rites' item list instead.
 
 import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -42,30 +41,6 @@ const GAME_CONFIG = {
   poe2: {
     baseUrl: "https://poe.ninja/poe2/api/economy/exchange/current",
     typeByCategory: { "Lineage Gems": "LineageSupportGems", Omens: "Ritual" },
-  },
-  poe1: {
-    baseUrl: "https://poe.ninja/poe1/api/economy/exchange/current",
-    typeByCategory: {
-      Fragments: "Fragment",
-      Runegrafts: "Runegraft",
-      "Allflame Embers": "AllflameEmber",
-      Tattoos: "Tattoo",
-      Omens: "Omen",
-      "Divination Cards": "DivinationCard",
-      Artifacts: "Artifact",
-      Oils: "Oil",
-    },
-  },
-};
-
-// poe.ninja's exchange API returns every Divination Cards entry with no
-// `item.image` at all (unlike every other category) — filled in here with
-// the game's own generic card-back icon rather than leaving it broken.
-// Relative to IMAGE_BASE_URL in src/lib/marketData.ts, same as every other
-// item's own `image` path.
-const FALLBACK_IMAGE_BY_CATEGORY = {
-  poe1: {
-    "Divination Cards": "/image/Art/2DItems/Divination/InventoryIcon.png",
   },
 };
 
@@ -114,7 +89,7 @@ async function main() {
   const [game, leagueFolder, leagueName, category, itemListLeagueName = leagueName] = process.argv.slice(2);
   if (!game || !leagueFolder || !leagueName || !category || !GAME_CONFIG[game]) {
     console.error(
-      "Usage: node scripts/import-poe-ninja-snapshot.mjs <poe1|poe2> <leagueFolder> <leagueName> <category> [itemListLeagueName]",
+      "Usage: node scripts/import-poe-ninja-snapshot.mjs poe2 <leagueFolder> <leagueName> <category> [itemListLeagueName]",
     );
     process.exit(1);
   }
@@ -140,17 +115,11 @@ async function main() {
     CONCURRENCY,
   );
 
-  const fallbackImage = FALLBACK_IMAGE_BY_CATEGORY[game]?.[category];
-
   const entries = [];
   const failed = [];
   results.forEach((result, index) => {
     if (result.ok) {
-      const entry = result.value;
-      if (fallbackImage && !entry.item.image) {
-        entry.item.image = fallbackImage;
-      }
-      entries.push(entry);
+      entries.push(result.value);
     } else {
       failed.push({ itemId: itemIds[index], error: String(result.error) });
     }

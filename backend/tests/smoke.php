@@ -999,50 +999,14 @@ check(
     'a pin with no data at all in the requested window is still included, with a null percentChange, rather than dropped like getBestInvestmentsForWindow would',
 );
 
-// --- LeagueRepository: constructing it with a game-scoped $dataDir/$leagueConfigs ---
-// --- isolates it entirely from the other game — this is the whole point of ---
-// --- resolving `game` once in public/index.php rather than threading it through ---
-// --- every method (see backend/config/leagues.php and public/index.php). ---
+// --- LeagueRepository reads POE2's real league config ---
 
 $allLeagueConfigs = require __DIR__ . '/../config/leagues.php';
-$repoDataDir = __DIR__ . '/../../data';
+$poe2Repo = new LeagueRepository(__DIR__ . '/../../data/poe2', $allLeagueConfigs['poe2']);
 
-$poe1Repo = new LeagueRepository($repoDataDir . '/poe1', $allLeagueConfigs['poe1']);
-$poe2Repo = new LeagueRepository($repoDataDir . '/poe2', $allLeagueConfigs['poe2']);
-
-check(
-    $poe1Repo->leagueIds() === ['curse-of-the-allflame', 'mirage', 'keepers-of-the-flame'],
-    'a POE1-scoped repository only ever sees POE1\'s own league ids',
-);
-check(
-    !in_array('runes-of-aldur', $poe1Repo->leagueIds(), true),
-    'a POE1-scoped repository never sees a POE2 league id, even though both games share one leagues.php',
-);
 check(
     $poe2Repo->leagueIds() === ['conquerors-of-wraeclast', 'forbidden-rites', 'runes-of-aldur', 'fate-of-the-vaal', 'rise-of-the-abyssal'],
-    'a POE2-scoped repository is unaffected by POE1 existing alongside it',
-);
-
-check(
-    $poe1Repo->listCategories() === [
-        'Allflame Embers', 'Artifacts', 'Currency', 'Divination Cards', 'Fragments', 'Oils', 'Omens', 'Runegrafts', 'Tattoos',
-    ],
-    'POE1 lists exactly its 9 categories — listCategories() derives this from data/poe1/mirage/*.json alone, not any global/cross-game list',
-);
-check(
-    $poe1Repo->currentLeagueInfo()['id'] === 'curse-of-the-allflame',
-    'POE1\'s current-league.json (Curse of the Allflame) is read from the POE1-scoped data dir, independent of POE2\'s',
-);
-
-$poe1PairCurrencies = array_map(fn(array $p): string => $p['id'], $poe1Repo->listPairCurrencies());
-$poe1Filtered = $poe1Repo->loadFiltered(['mirage'], ['Currency'], $poe1PairCurrencies);
-check(
-    count($poe1Filtered) === 1 && count($poe1Filtered[0]['itemEntries']) > 0,
-    'loadFiltered() against the real ingested Mirage snapshot returns a non-empty item list',
-);
-check(
-    $poe1Filtered[0]['itemEntries'][0]['pairs'] !== [],
-    'the real ingested items keep their actual (non-empty) pairs after filtering to POE1\'s own pair-currency list',
+    'the POE2 repository lists exactly the configured POE2 league ids',
 );
 
 // --- InvestmentPayloadBuilder::augmentWithLiveLeague drops an item entirely ---

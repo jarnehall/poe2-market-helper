@@ -21,11 +21,9 @@ require_once $backendDir . '/src/Api/MetaController.php';
 require_once $backendDir . '/src/Api/BestInvestmentsController.php';
 require_once $backendDir . '/src/Api/FavoritesController.php';
 require_once $backendDir . '/src/Api/ItemsController.php';
-require_once $backendDir . '/src/Api/CurrentLeaguesController.php';
 require_once $backendDir . '/src/Api/PoeNinjaCacheController.php';
 
 use App\Api\BestInvestmentsController;
-use App\Api\CurrentLeaguesController;
 use App\Api\FavoritesController;
 use App\Api\InvestmentPayloadBuilder;
 use App\Api\ItemsController;
@@ -37,7 +35,7 @@ use App\DataAccess\VisitorTracker;
 use App\Http\JsonResponse;
 use App\Http\Router;
 
-// Which game ('poe1'/'poe2') this request is scoped to — resolved once,
+// Which game this request is scoped to (only 'poe2' is configured now) — resolved once,
 // here, before constructing anything else. Everything below is built
 // game-scoped from this single point (data dir, league config, poe.ninja
 // endpoint), so LeagueRepository/PoeNinjaClient/the controllers themselves
@@ -55,20 +53,12 @@ $dataDir = $repoRoot . '/data/' . $game;
 $leagueConfigs = $leagueConfigsByGame[$game];
 $poeNinjaConfig = $poeNinjaConfigsByGame[$game];
 $bounds = require $backendDir . '/config/bounds.php';
-// The "Average" pair-switcher option (see MarketData::buildAveragePair)
-// needs a currency's own cross-rate against another to convert between
-// them — POE2's Currency data tracks Chaos/Divine/Exalted Orb as priced
-// items in their own right, so that conversion is real; POE1's ingested
-// snapshots don't carry those same self-entries, so without this the
-// feature would silently degrade to just echoing the highest-volume pair's
-// own rate back — indistinguishable from a real average, but not one.
-$averagePairSupported = $game === 'poe2';
 
 $repository = new LeagueRepository($dataDir, $leagueConfigs);
 $currentLeagueInfo = $repository->currentLeagueInfo();
 
 // poe.ninja's own `league` query value isn't always the league's display
-// name (e.g. POE1's "Curse of the Allflame" is poe.ninja's "Allflame") —
+// name —
 // leagues.php's matching static entry can override it via 'poeNinjaLeague';
 // most leagues don't need one, so this just falls back to the display name.
 $liveLeagueConfig = null;
@@ -86,7 +76,7 @@ $poeNinjaClient = new PoeNinjaClient(
     $poeNinjaConfig['detailsUrl'],
     $poeNinjaConfig['typeByCategory'],
 );
-$payloadBuilder = new InvestmentPayloadBuilder($poeNinjaClient, $currentLeagueInfo, $averagePairSupported);
+$payloadBuilder = new InvestmentPayloadBuilder($poeNinjaClient, $currentLeagueInfo);
 // __FILE__ (not a hardcoded path) so this works whether index.php is run
 // directly (dev server) or required from public_html/api.php (one.com) —
 // its mtime changes whenever this file is re-uploaded, which is what lets
@@ -147,11 +137,6 @@ if (str_starts_with($requestPath, '/api/')) {
     $router->get(
         '#^/api/items$#',
         fn() => (new ItemsController($repository))->index(),
-    );
-    // Not game-scoped (unlike every route above) — see CurrentLeaguesController.
-    $router->get(
-        '#^/api/current-leagues$#',
-        fn() => (new CurrentLeaguesController($repoRoot))->index(),
     );
     // Also not game-scoped — clears every game's poe.ninja cache, not just
     // whichever one happened to be open.

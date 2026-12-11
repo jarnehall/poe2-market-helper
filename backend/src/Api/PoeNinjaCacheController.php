@@ -7,7 +7,7 @@ namespace App\Api;
 use App\Http\JsonResponse;
 
 // Manual "forget everything poe.ninja told us, refetch on the next
-// request" button — not scoped to a single game (like CurrentLeaguesController),
+// request" button — not scoped to a single game,
 // since "reset the cache" should mean every game's, not just whichever one
 // happened to be open when the button was clicked. The frontend's own
 // confirmation prompt is the only real gate (see Settings dropdown) — the

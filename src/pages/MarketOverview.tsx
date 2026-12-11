@@ -5,7 +5,6 @@ import ChevronIcon from "../components/ChevronIcon";
 import DayOfLeagueSlider from "../components/DayOfLeagueSlider";
 import DaySpanSlider from "../components/DaySpanSlider";
 import FavoritesSearch from "../components/FavoritesSearch";
-import GameSwitcher from "../components/GameSwitcher";
 import InvestmentCountSlider from "../components/InvestmentCountSlider";
 import LeagueFilter from "../components/LeagueFilter";
 import LeagueWeightSliders from "../components/LeagueWeightSliders";
@@ -57,6 +56,11 @@ function MarketOverview() {
     : selectedLeagueIds;
   const { filters, setInvestmentCount, setMinVolume, setUsePureAverages } =
     useFilters();
+
+  // "Chaos Theory" matches index.html's static <title>, shown before this runs.
+  useEffect(() => {
+    document.title = `Chaos Theory | Day ${filters.currentDayOfLeague}`;
+  }, [filters.currentDayOfLeague]);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const filtersMenuRef = useRef<HTMLDivElement>(null);
   const { ref: filtersDropdownRef, style: filtersDropdownStyle } =
@@ -388,7 +392,6 @@ function MarketOverview() {
             </span>
           </span>
           <div className="app-header-controls">
-            <GameSwitcher />
             <LeagueFilter>
               <div className="filters-menu" ref={filtersMenuRef}>
                 <button

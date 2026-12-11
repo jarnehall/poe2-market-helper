@@ -18,9 +18,6 @@ function stripCrossorigin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), stripCrossorigin()],
-  // Vite only exposes VITE_-prefixed env vars to client code by default;
-  // CURRENT_LEAGUE needs to be readable from src/lib/marketData.ts.
-  envPrefix: ['VITE_', 'CURRENT_LEAGUE'],
   // Relative asset paths so dist/index.html can be opened directly via
   // file:// (root-absolute paths 404 outside of an HTTP server).
   base: './',

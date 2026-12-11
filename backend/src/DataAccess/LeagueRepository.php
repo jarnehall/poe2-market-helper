@@ -344,7 +344,8 @@ final class LeagueRepository
                     $byId[$itemId] = [
                         'id' => $itemId,
                         'name' => $entry['item']['name'],
-                        'image' => $entry['item']['image'],
+                        // poe.ninja omits `image` for some newer items.
+                        'image' => $entry['item']['image'] ?? '',
                         'category' => $category,
                         'detailsId' => $entry['item']['detailsId'],
                         'pairId' => $pairId,

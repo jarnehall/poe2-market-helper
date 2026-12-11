@@ -1,4 +1,4 @@
-import type { BestInvestmentsResponse, CatalogItem, CurrentLeaguesByGame, FavoriteItem, Game, Meta } from '../types'
+import type { BestInvestmentsResponse, CatalogItem, FavoriteItem, Game, Meta } from '../types'
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
@@ -93,12 +93,6 @@ export function fetchFavorites(
 
 export function fetchItemsCatalog(game: Game, signal?: AbortSignal): Promise<{ items: CatalogItem[] }> {
   return fetchJson<{ items: CatalogItem[] }>(`/api/items?game=${game}`, { signal })
-}
-
-// Not game-scoped, unlike everything above — used only to decide which
-// game's route "/" should redirect to (see App.tsx).
-export function fetchCurrentLeagues(signal?: AbortSignal): Promise<CurrentLeaguesByGame> {
-  return fetchJson<CurrentLeaguesByGame>('/api/current-leagues', { signal })
 }
 
 // Not game-scoped either — clears every game's poe.ninja cache at once (see

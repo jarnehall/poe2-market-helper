@@ -30,9 +30,8 @@ final class MetaController
         $currentLeagueInfo = $this->repository->currentLeagueInfo();
         $visitorCount = $this->visitorTracker->recordVisitAndCount(self::clientIp($server));
 
-        // poe.ninja's own economy-page URL slug for the live league isn't
-        // always its display name lowercased (e.g. POE1's "Curse of the
-        // Allflame" is poe.ninja's "allflame") — same mismatch, and the same
+        // poe.ninja's own name for the live league isn't always its display
+        // name — same mismatch, and the same
         // leagues.php 'poeNinjaLeague' override, as public/index.php already
         // needs for its own poe.ninja API calls. The frontend builds poe.ninja
         // *links* itself (see src/lib/marketData.ts's getPoeNinjaUrl), so it

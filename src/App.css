@@ -72,10 +72,10 @@
   letter-spacing: -3px;
 }
 
-/* Groups GameSwitcher + LeagueFilter (Leagues/Filters/Settings/Reset) as one
+/* Groups LeagueFilter (Leagues/Filters/Settings/Reset) as one
    flex item, so .app-header-inner's space-between only ever splits the
-   title from this whole control row, instead of centering GameSwitcher
-   between them as a third top-level item. flex-wrap: nowrap + overflow-x:
+   title from this whole control row, instead of splitting them into
+   separate top-level items. flex-wrap: nowrap + overflow-x:
    auto (rather than wrap) means that if these don't all fit on one row —
    even after the responsive hiding below has already done what it can —
    this scrolls horizontally instead of dropping onto a second row.
@@ -288,34 +288,6 @@
   margin: 0 0 14px -9px;
 }
 
-/* Two-button game toggle (POE1/POE2), placed in the header ahead of the
-   Leagues/Filters/Settings/Reset group — a plain grouped pill pair rather
-   than a dropdown, since there are only ever two options. No gap: the two
-   buttons sit flush against each other, squared off on their touching
-   side (below), so they read as one pill split down the middle rather
-   than two separate ones. */
-.game-switcher {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.game-switcher-button:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  /* Only the second button's left border draws the divider between them
-     — otherwise the two adjacent 1.5px borders would double up into a
-     visibly thicker seam than the border everywhere else around the pill. */
-  padding-right: 8px;
-  padding-left: 12px;
-}
-
-.game-switcher-button:last-child {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  padding-left: 8px;
-  padding-right: 12px;
-}
-
 /* Pill-button family shared by every filter control (league, category,
    pair currency, the filters toggle itself): same padding, radius, type
    scale, and transition everywhere, so they read as one control set
@@ -330,8 +302,7 @@
 .settings-toggle-button,
 .category-filter-button,
 .pair-currency-filter-button,
-.reset-filters-button,
-.game-switcher-button {
+.reset-filters-button {
   padding: 6px 14px;
   min-height: 29px;
   border-radius: 999px;
@@ -371,8 +342,7 @@
 .filters-toggle-button:hover,
 .settings-toggle-button:hover,
 .category-filter-button:hover,
-.pair-currency-filter-button:hover,
-.game-switcher-button:hover {
+.pair-currency-filter-button:hover {
   background: var(--surface-2);
 }
 
@@ -384,36 +354,6 @@
 .league-filter-button-active:hover {
   background: var(--league-color);
   filter: brightness(1.15);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-}
-
-.game-switcher-button {
-  color: var(--text-h);
-}
-
-/* Outline style, not a solid fill — same background as the unselected
-   button (inherited from the shared pill rule above, not re-declared
-   here), just its border/text recolored to --select. Matches
-   .league-filter-toggle-button[aria-expanded="true"]'s own selected-state
-   treatment elsewhere in this header, rather than the solid-fill pattern
-   .league-filter-button-active uses for league colors (which only works
-   there because those are much brighter than --select). */
-.game-switcher-button-active {
-  border-width: 2px;
-  border-color: var(--select);
-  color: var(--select);
-  /* The extra 0.5px of border (2px vs the unselected 1.5px) on each side
-     should be perfectly symmetric, but this button's text still renders
-     1px higher than the unselected one's — nudging padding down by the
-     same 0.5px per side corrects it. */
-  padding-top: 6.5px;
-  padding-bottom: 5.5px;
-}
-
-.game-switcher-button-active:hover {
-  border-width: 2px;
-  border-color: var(--select);
-  color: var(--select);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
@@ -1816,8 +1756,7 @@ a.best-investment-name:focus-visible {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  /* Same treatment as .game-switcher-button-active — border and text
-     recolored to --select, background left alone. */
+  /* Border and text recolored to --select, background left alone. */
   color: var(--select);
   background: var(--row-alt);
   border: 1px solid var(--select);

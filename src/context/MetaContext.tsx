@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { fetchMeta } from '../lib/api'
-import type { Game, Meta } from '../types'
+import type { Meta } from '../types'
+import { useGame } from './GameContext'
 
 const MetaContext = createContext<Meta | null>(null)
 
@@ -14,10 +15,8 @@ type LoadState =
 // everything below this (LeagueProvider, FiltersProvider, the page itself)
 // can assume real league/category/pair-currency lists and filter bounds are
 // already available, instead of null-checking a "not loaded yet" state.
-// Rendered with key={game} by App.tsx, so a game switch remounts this (and
-// everything nested inside) from scratch rather than needing this effect to
-// handle re-fetching into an already-populated tree.
-export function MetaProvider({ game, children }: { game: Game; children: ReactNode }) {
+export function MetaProvider({ children }: { children: ReactNode }) {
+  const { game } = useGame()
   const [state, setState] = useState<LoadState>({ status: 'loading' })
 
   useEffect(() => {

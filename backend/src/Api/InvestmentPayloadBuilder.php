@@ -16,16 +16,10 @@ final class InvestmentPayloadBuilder
 {
     /**
      * @param array{id?: string, name?: string, startDate?: string} $currentLeagueInfo
-     * @param bool $averagePairSupported Whether this game's currency data
-     *   actually supports the "Average" pair-switcher option (see
-     *   MarketData::buildAveragePair) — resolved once in index.php from
-     *   which game the request is for, not branched on here (see that
-     *   file's own comment on why controllers/this class stay game-agnostic).
      */
     public function __construct(
         private readonly PoeNinjaClient $poeNinjaClient,
         private readonly array $currentLeagueInfo,
-        private readonly bool $averagePairSupported = true,
     ) {
     }
 
@@ -481,15 +475,8 @@ final class InvestmentPayloadBuilder
         // into the average like any other league would. Building it any
         // earlier would also risk augmentWithLiveLeague's own per-pair
         // poe.ninja lookup (by pairId) silently dropping this synthetic
-        // entry, since poe.ninja obviously has no 'average' pair. Skipped
-        // entirely for a game whose currency data doesn't actually support
-        // real cross-rate conversion (see $averagePairSupported's own doc
-        // comment) — showing the button anyway would silently just echo
-        // the highest-volume pair's own rate back, indistinguishable from a
-        // real average but not one.
-        $averagePair = $this->averagePairSupported
-            ? MarketData::buildAveragePair($realPairs, $currencyLeagues, $currentDayOfLeague, $investment['percentChange'] ?? null)
-            : null;
+        // entry, since poe.ninja obviously has no 'average' pair.
+        $averagePair = MarketData::buildAveragePair($realPairs, $currencyLeagues, $currentDayOfLeague, $investment['percentChange'] ?? null);
         if ($averagePair !== null) {
             array_unshift($pairsPayload, [
                 'pairId' => 'average',

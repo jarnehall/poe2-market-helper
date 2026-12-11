@@ -2,8 +2,10 @@ import type { Game, LeagueHistoryRows, MarketItem } from '../types'
 
 const IMAGE_BASE_URL = 'https://web.poecdn.com'
 
-export function getImageUrl(imagePath: string): string {
-  return `${IMAGE_BASE_URL}${imagePath}`
+// poe.ninja omits `image` for some newer items — no src rather than a
+// bogus URL then.
+export function getImageUrl(imagePath: string | undefined): string | undefined {
+  return imagePath ? `${IMAGE_BASE_URL}${imagePath}` : undefined
 }
 
 // Each game's own icon, shown in the header and as the favicon — purely
@@ -12,7 +14,6 @@ export function getImageUrl(imagePath: string): string {
 // app shows), so these are root-relative paths rather than going through
 // getImageUrl.
 const HEADER_IMAGES: Record<Game, string> = {
-  poe1: '/poe1-icon.png',
   poe2: '/poe2-icon.png',
 }
 
@@ -23,30 +24,19 @@ export function getHeaderImage(game: Game): string {
 // poe.ninja's own URL slug for a category isn't always just its lowercased
 // name (e.g. our "Lineage Gems" is their "lineage-support-gems") — add an
 // entry here for any category that doesn't follow the simple pattern.
-// POE1 has no such overrides yet (only Currency is ingested, which already
-// follows the simple pattern).
-const POE_NINJA_CATEGORY_SLUGS: Record<Game, Record<string, string>> = {
-  poe2: {
-    'Lineage Gems': 'lineage-support-gems',
-    Abyss: 'abyssal-bones',
-  },
-  poe1: {},
+const POE_NINJA_CATEGORY_SLUGS: Record<string, string> = {
+  'Lineage Gems': 'lineage-support-gems',
+  Abyss: 'abyssal-bones',
 }
 
 // The poe.ninja economy page for an item, always under the current league
-// (from the CURRENT_LEAGUE env var for POE2, falling back to the caller's
-// poeNinjaLeagueName — POE2's env var takes priority there since it's fixed
-// to POE2's own current league) regardless of which league's card this item
-// came from. poeNinjaLeagueName should be currentLeague.poeNinjaLeague (see
-// types.ts), not currentLeague.name — poe.ninja's own URL slug for a league
-// isn't always its display name lowercased (e.g. POE1's "Curse of the
-// Allflame" is poe.ninja's "allflame").
+// (pass currentLeague.poeNinjaLeague) regardless of which league's card this
+// item came from, e.g.
+// https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency/divine-orb
 export function getPoeNinjaUrl(item: MarketItem, poeNinjaLeagueName: string, game: Game): string {
-  const leagueName =
-    game === 'poe2' ? String(import.meta.env.CURRENT_LEAGUE ?? poeNinjaLeagueName) : poeNinjaLeagueName
-  const leagueSlug = leagueName.replace(/\s+/g, '').toLowerCase()
+  const leagueSlug = poeNinjaLeagueName.toLowerCase().replace(/[^a-z0-9]/g, '')
   const categorySlug =
-    POE_NINJA_CATEGORY_SLUGS[game][item.category] ?? item.category.toLowerCase().replace(/\s+/g, '-')
+    POE_NINJA_CATEGORY_SLUGS[item.category] ?? item.category.toLowerCase().replace(/\s+/g, '-')
   return `https://poe.ninja/${game}/economy/${leagueSlug}/${categorySlug}/${item.detailsId}`
 }
 
