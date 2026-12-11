@@ -1119,6 +1119,17 @@ check(
     'the result is re-indexed sequentially after a drop, not left with a gap at key 0 that would serialize as a JSON object instead of an array',
 );
 
+$notStartedBuilder = new InvestmentPayloadBuilder($payloadClient, [
+    'id' => 'live-league',
+    'name' => 'Live League',
+    'startDate' => gmdate('Y-m-d\TH:i:s\Z', time() + 3600),
+]);
+check(
+    count($notStartedBuilder->augmentWithLiveLeague([$investmentWithLiveData, $investmentWithNoLiveData], ['live-league'], 2, 1)) === 2
+        && !$notStartedBuilder->shouldCheckLiveLeague([$investmentWithNoLiveData], ['live-league']),
+    'a live league that has not started yet is skipped entirely, not used to drop every card for having no poe.ninja data',
+);
+
 @unlink($payloadCacheFile);
 
 // --- augmentWithLiveLeague promotes an alternate pair when the ranked one ---

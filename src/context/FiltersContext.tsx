@@ -211,18 +211,25 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
   // contents changed.
   const sortedSelectedLeagueIdsKey = sortedSelectedLeagueIds.join(',')
 
+  // Min volume ramps with the selected day: 10 on day 1, 20 on day 2, ...
+  // capped at bounds.defaultMinVolume (100). Re-applied whenever the day
+  // changes (see setCurrentDayOfLeague); a manual value sticks until then.
+  const minVolumeForDay = (day: number) => Math.min(bounds.defaultMinVolume, 10 * day)
+
+  const defaultDay = clamp(
+    getDayOfLeagueForDate(DEFAULT_CURRENT_DATE, meta.currentLeague.startDate),
+    bounds.minDayOfLeague,
+    bounds.maxDayOfLeague,
+  )
+
   const defaultFilters = (): FiltersState => ({
     categories: meta.categories,
     pairCurrencies: meta.pairCurrencies.map((pairCurrency) => pairCurrency.id),
-    currentDayOfLeague: clamp(
-      getDayOfLeagueForDate(DEFAULT_CURRENT_DATE, meta.currentLeague.startDate),
-      bounds.minDayOfLeague,
-      bounds.maxDayOfLeague,
-    ),
+    currentDayOfLeague: defaultDay,
     daysBack: bounds.defaultDaysBack,
     daysForward: bounds.defaultDaysForward,
     investmentCount: bounds.defaultBestInvestmentCount,
-    minVolume: bounds.defaultMinVolume,
+    minVolume: minVolumeForDay(defaultDay),
     // Never read (see this field's own comment above) — just a type-shaped
     // placeholder here.
     useAveragePairs: false,
@@ -261,6 +268,14 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       ? leagueWeights
       : defaults.leagueWeights
 
+    // Deliberately not read from localStorage otherwise — the day slider
+    // should always default to today's date, not the last day this
+    // browser viewed — but an explicit ?d= from a shared link still wins.
+    const currentDayOfLeague =
+      urlDay !== null
+        ? clamp(parseUrlNumber(urlDay, defaults.currentDayOfLeague), bounds.minDayOfLeague, bounds.maxDayOfLeague)
+        : defaults.currentDayOfLeague
+
     return {
       categories:
         urlCategories !== null
@@ -272,13 +287,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
               meta.pairCurrencies.some((pairCurrency) => pairCurrency.id === id),
             )
           : getStoredStringArray(`${game}:selectedPairCurrencies`, defaults.pairCurrencies),
-      // Deliberately not read from localStorage otherwise — the day slider
-      // should always default to today's date, not the last day this
-      // browser viewed — but an explicit ?d= from a shared link still wins.
-      currentDayOfLeague:
-        urlDay !== null
-          ? clamp(parseUrlNumber(urlDay, defaults.currentDayOfLeague), bounds.minDayOfLeague, bounds.maxDayOfLeague)
-          : defaults.currentDayOfLeague,
+      currentDayOfLeague,
       daysBack:
         urlDaysBack !== null
           ? parseUrlNumber(urlDaysBack, defaults.daysBack)
@@ -298,7 +307,11 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       minVolume:
         urlVolume !== null
           ? clamp(parseUrlNumber(urlVolume, defaults.minVolume), bounds.minVolumeFilter, bounds.maxVolumeFilter)
-          : getStoredNumber(`${game}:minVolume`, defaults.minVolume),
+          : // A stored manual value only survives a reload on the same day
+            // it was set for — otherwise the day changed, so the rule wins.
+            getStoredNumber(`${game}:minVolumeDay`, 0) === currentDayOfLeague
+            ? getStoredNumber(`${game}:minVolume`, minVolumeForDay(currentDayOfLeague))
+            : minVolumeForDay(currentDayOfLeague),
       // Never read (see this field's own comment on FiltersState above).
       useAveragePairs: false,
       usePureAverages:
@@ -322,6 +335,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
     setStoredNumber(`${game}:daysForward`, filtersRaw.daysForward)
     setStoredNumber(`${game}:investmentCount`, filtersRaw.investmentCount)
     setStoredNumber(`${game}:minVolume`, filtersRaw.minVolume)
+    setStoredNumber(`${game}:minVolumeDay`, filtersRaw.currentDayOfLeague)
     setStoredBoolean(`${game}:usePureAverages`, filtersRaw.usePureAverages)
     setStoredNumberRecord(`${game}:leagueWeights`, filtersRaw.leagueWeights)
   }, [game, filtersRaw])
@@ -396,7 +410,8 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       [URL_KEYS.daysForward]: filters.daysForward === defaults.daysForward ? null : String(filters.daysForward),
       [URL_KEYS.investmentCount]:
         filters.investmentCount === defaults.investmentCount ? null : String(filters.investmentCount),
-      [URL_KEYS.minVolume]: filters.minVolume === defaults.minVolume ? null : String(filters.minVolume),
+      [URL_KEYS.minVolume]:
+        filters.minVolume === minVolumeForDay(filters.currentDayOfLeague) ? null : String(filters.minVolume),
       [URL_KEYS.usePureAverages]: filters.usePureAverages ? 'true' : null,
       [URL_KEYS.leagueWeights]: leagueWeightsMatch(filters.leagueWeights, defaults.leagueWeights)
         ? null
@@ -444,10 +459,11 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
             : [...current.pairCurrencies, pairId],
         })),
       setCurrentDayOfLeague: (day) =>
-        setFiltersRaw((current) => ({
-          ...current,
-          currentDayOfLeague: clamp(day, bounds.minDayOfLeague, bounds.maxDayOfLeague),
-        })),
+        setFiltersRaw((current) => {
+          const currentDayOfLeague = clamp(day, bounds.minDayOfLeague, bounds.maxDayOfLeague)
+          if (currentDayOfLeague === current.currentDayOfLeague) return current
+          return { ...current, currentDayOfLeague, minVolume: minVolumeForDay(currentDayOfLeague) }
+        }),
       setDaysBack: (days) =>
         setFiltersRaw((current) => ({ ...current, daysBack: Math.max(bounds.minWindowDays, days) })),
       setDaysForward: (days) =>

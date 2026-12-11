@@ -11,6 +11,10 @@ declare(strict_types=1);
 // and the live league's real elapsed days), then merged into these bounds.
 return [
     'minDayOfLeague' => 1,
+    // Hard cap on the computed maxDayOfLeague — nobody uses the app past
+    // ~1-2 months into a league, and each league's static data is trimmed
+    // to its first 90 days to match.
+    'maxDayOfLeagueCap' => 90,
     'minWindowDays' => 0,
     'maxWindowDays' => 10,
     'defaultDaysBack' => 2,

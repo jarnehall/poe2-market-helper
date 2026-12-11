@@ -14,46 +14,6 @@
         "volumePrimaryValue": 95.5,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 15.08,
-            "volumePrimaryValue": 403.1
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 15.61,
-            "volumePrimaryValue": 845.2
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 14.85,
-            "volumePrimaryValue": 706
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 14.31,
-            "volumePrimaryValue": 701.5
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 13.95,
-            "volumePrimaryValue": 978.6
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 13.17,
-            "volumePrimaryValue": 838.7
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 13.26,
-            "volumePrimaryValue": 981.4
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 13.59,
-            "volumePrimaryValue": 1085
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 12.02,
             "volumePrimaryValue": 1060
@@ -505,46 +465,6 @@
         "volumePrimaryValue": 0,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 3136,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 3171,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 3982,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 3255,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 4234,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 3719,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 3300,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 2052,
-            "volumePrimaryValue": 0
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 2920,
             "volumePrimaryValue": 0
@@ -995,46 +915,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 121.4,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 310.3,
-            "volumePrimaryValue": 26.43
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 126.2,
-            "volumePrimaryValue": 24.42
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 129.2,
-            "volumePrimaryValue": 46.61
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 138.4,
-            "volumePrimaryValue": 53.22
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 131,
-            "volumePrimaryValue": 64.62
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 141.7,
-            "volumePrimaryValue": 95.48
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 128.2,
-            "volumePrimaryValue": 75.9
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 115.1,
@@ -1515,46 +1395,6 @@
         "volumePrimaryValue": 41.33,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.1554,
-            "volumePrimaryValue": 77.11
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.1696,
-            "volumePrimaryValue": 327.3
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.2049,
-            "volumePrimaryValue": 371.2
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.1551,
-            "volumePrimaryValue": 201
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.1439,
-            "volumePrimaryValue": 178.2
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.09458,
-            "volumePrimaryValue": 185.9
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.08114,
-            "volumePrimaryValue": 171.2
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.07573,
-            "volumePrimaryValue": 158.1
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.07816,
             "volumePrimaryValue": 144.8
@@ -1987,46 +1827,6 @@
         "volumePrimaryValue": 0.9517,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 42.49,
-            "volumePrimaryValue": 5.22
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 43.61,
-            "volumePrimaryValue": 13.35
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 38.33,
-            "volumePrimaryValue": 24.46
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 29.52,
-            "volumePrimaryValue": 20.05
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 23.61,
-            "volumePrimaryValue": 13.35
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 21.48,
-            "volumePrimaryValue": 14.61
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 21.62,
-            "volumePrimaryValue": 17.2
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 20.95,
-            "volumePrimaryValue": 20.38
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 18.74,
             "volumePrimaryValue": 16.3
@@ -2458,46 +2258,6 @@
         "rate": 2.27,
         "volumePrimaryValue": 3.83,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1.81,
-            "volumePrimaryValue": 21.32
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 1.02,
-            "volumePrimaryValue": 72.41
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1.09,
-            "volumePrimaryValue": 55.48
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.8199,
-            "volumePrimaryValue": 56.87
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.6644,
-            "volumePrimaryValue": 65.3
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.4813,
-            "volumePrimaryValue": 48.05
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.6,
-            "volumePrimaryValue": 75.36
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.4997,
-            "volumePrimaryValue": 73.97
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.5307,
@@ -2973,46 +2733,6 @@
         "volumePrimaryValue": 30.17,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1.64,
-            "volumePrimaryValue": 165.3
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 1.65,
-            "volumePrimaryValue": 261.3
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1.52,
-            "volumePrimaryValue": 208.3
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 1.68,
-            "volumePrimaryValue": 329.8
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 1.69,
-            "volumePrimaryValue": 373.1
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 1.44,
-            "volumePrimaryValue": 281.9
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 1.53,
-            "volumePrimaryValue": 389.3
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1.5,
-            "volumePrimaryValue": 403
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1.39,
             "volumePrimaryValue": 374.7
@@ -3470,46 +3190,6 @@
         "volumePrimaryValue": 0.2786,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 485.1,
-            "volumePrimaryValue": 3.1
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 370.1,
-            "volumePrimaryValue": 7.11
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 473.7,
-            "volumePrimaryValue": 7.36
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 533.1,
-            "volumePrimaryValue": 11.32
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 537.6,
-            "volumePrimaryValue": 13.78
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 389.9,
-            "volumePrimaryValue": 10.04
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 406.2,
-            "volumePrimaryValue": 12.36
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 368.7,
-            "volumePrimaryValue": 15.7
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 391.3,
             "volumePrimaryValue": 14.24
@@ -3965,46 +3645,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 11.16,
-            "volumePrimaryValue": 22.75
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 15.54,
-            "volumePrimaryValue": 90.19
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 14.99,
-            "volumePrimaryValue": 112.3
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 14.93,
-            "volumePrimaryValue": 97.22
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 15.63,
-            "volumePrimaryValue": 145.4
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 15.52,
-            "volumePrimaryValue": 159.9
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 17.21,
-            "volumePrimaryValue": 236.2
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 15.61,
-            "volumePrimaryValue": 197.1
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 12.83,
@@ -4500,46 +4140,6 @@
         "volumePrimaryValue": 17.33,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 5.24,
-            "volumePrimaryValue": 142.6
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 6.71,
-            "volumePrimaryValue": 415.7
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 6.87,
-            "volumePrimaryValue": 492.8
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 7.52,
-            "volumePrimaryValue": 499.6
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 7.43,
-            "volumePrimaryValue": 535.6
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 7.26,
-            "volumePrimaryValue": 793.3
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 7.75,
-            "volumePrimaryValue": 984.5
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 8.13,
-            "volumePrimaryValue": 1076
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 8.7,
             "volumePrimaryValue": 1172
@@ -4990,46 +4590,6 @@
         "id": "exalted",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1647,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2226,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 2348,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2195,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2076,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2269,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2251,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 2456,
-            "volumePrimaryValue": 5.04
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 2165,
@@ -5487,46 +5047,6 @@
         "rate": 15,
         "volumePrimaryValue": 0.9737,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 47.19,
-            "volumePrimaryValue": 5.73
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 57.45,
-            "volumePrimaryValue": 21.1
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 62.98,
-            "volumePrimaryValue": 9.85
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 60.97,
-            "volumePrimaryValue": 25.46
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 75.47,
-            "volumePrimaryValue": 29.08
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 81.17,
-            "volumePrimaryValue": 45.79
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 82.8,
-            "volumePrimaryValue": 89.3
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 79.09,
-            "volumePrimaryValue": 83.93
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 81.83,
@@ -6022,46 +5542,6 @@
         "volumePrimaryValue": 21.17,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 5.9,
-            "volumePrimaryValue": 236.2
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 7.04,
-            "volumePrimaryValue": 375.8
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 6.97,
-            "volumePrimaryValue": 445.5
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 7.3,
-            "volumePrimaryValue": 450
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 7.5,
-            "volumePrimaryValue": 623.4
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 7.35,
-            "volumePrimaryValue": 719.9
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 7.9,
-            "volumePrimaryValue": 1085
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 8.1,
-            "volumePrimaryValue": 1106
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 8.61,
             "volumePrimaryValue": 1049
@@ -6512,46 +5992,6 @@
         "id": "exalted",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1880,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2038,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 2057,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2338,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2522,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2968,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2065,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1829,
-            "volumePrimaryValue": 0
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1713,
@@ -7014,46 +6454,6 @@
         "rate": 10,
         "volumePrimaryValue": 0.3246,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 55.92,
-            "volumePrimaryValue": 12.46
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 57.68,
-            "volumePrimaryValue": 10.13
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 54.55,
-            "volumePrimaryValue": 7.89
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 67.77,
-            "volumePrimaryValue": 24.83
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 73.19,
-            "volumePrimaryValue": 27.98
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 79.84,
-            "volumePrimaryValue": 46.91
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 86.66,
-            "volumePrimaryValue": 90.32
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 73.75,
-            "volumePrimaryValue": 77.93
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 83.57,
@@ -7554,46 +6954,6 @@
         "volumePrimaryValue": 72.83,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 13.91,
-            "volumePrimaryValue": 1105
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 12.43,
-            "volumePrimaryValue": 1785
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 10.96,
-            "volumePrimaryValue": 1940
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 11.68,
-            "volumePrimaryValue": 2610
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 8.85,
-            "volumePrimaryValue": 2164
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 8.52,
-            "volumePrimaryValue": 1851
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 8.63,
-            "volumePrimaryValue": 2386
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 8.61,
-            "volumePrimaryValue": 2404
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 7.6,
             "volumePrimaryValue": 2096
@@ -8049,46 +7409,6 @@
         "id": "exalted",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 3332,
-            "volumePrimaryValue": 6.13
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2807,
-            "volumePrimaryValue": 9.74
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 2778,
-            "volumePrimaryValue": 9.93
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2861,
-            "volumePrimaryValue": 22.9
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2529,
-            "volumePrimaryValue": 18.96
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2456,
-            "volumePrimaryValue": 18.03
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2396,
-            "volumePrimaryValue": 23.67
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 2565,
-            "volumePrimaryValue": 37.93
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 2126,
@@ -8546,46 +7866,6 @@
         "rate": 1,
         "volumePrimaryValue": 1.17,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 109.3,
-            "volumePrimaryValue": 113.5
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 102.4,
-            "volumePrimaryValue": 308.8
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 91.92,
-            "volumePrimaryValue": 405.6
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 93.16,
-            "volumePrimaryValue": 480.8
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 91.16,
-            "volumePrimaryValue": 592.1
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 93.44,
-            "volumePrimaryValue": 756.7
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 99.98,
-            "volumePrimaryValue": 902.9
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 98.92,
-            "volumePrimaryValue": 1076
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 76.71,
@@ -9081,46 +8361,6 @@
         "volumePrimaryValue": 49.17,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1.64,
-            "volumePrimaryValue": 203.7
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 1.74,
-            "volumePrimaryValue": 566.6
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1.77,
-            "volumePrimaryValue": 608.6
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 1.87,
-            "volumePrimaryValue": 755.2
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 1.68,
-            "volumePrimaryValue": 762.5
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 1.68,
-            "volumePrimaryValue": 867.3
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 1.72,
-            "volumePrimaryValue": 853
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1.84,
-            "volumePrimaryValue": 865.2
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1.94,
             "volumePrimaryValue": 1007
@@ -9577,46 +8817,6 @@
         "rate": 100,
         "volumePrimaryValue": 0.03096,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 506.1,
-            "volumePrimaryValue": 17.3
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 472.8,
-            "volumePrimaryValue": 34.71
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 404.6,
-            "volumePrimaryValue": 53.3
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 463.8,
-            "volumePrimaryValue": 35.01
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 428,
-            "volumePrimaryValue": 75.56
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 500.8,
-            "volumePrimaryValue": 73.06
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 507.2,
-            "volumePrimaryValue": 106.9
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 512.6,
-            "volumePrimaryValue": 84.28
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 552.4,
@@ -10079,46 +9279,6 @@
         "rate": 12,
         "volumePrimaryValue": 7.01,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 14.4,
-            "volumePrimaryValue": 86.66
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 14.72,
-            "volumePrimaryValue": 190.5
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 12.67,
-            "volumePrimaryValue": 254.7
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 15.23,
-            "volumePrimaryValue": 367
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 13.82,
-            "volumePrimaryValue": 340.8
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 15.24,
-            "volumePrimaryValue": 331.1
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 19.88,
-            "volumePrimaryValue": 802.9
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 20.98,
-            "volumePrimaryValue": 725.2
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 19.76,
@@ -10619,46 +9779,6 @@
         "volumePrimaryValue": 168.8,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 5.54,
-            "volumePrimaryValue": 212.2
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 5.63,
-            "volumePrimaryValue": 459.4
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 4.9,
-            "volumePrimaryValue": 406.6
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 4.4,
-            "volumePrimaryValue": 476.9
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 3.81,
-            "volumePrimaryValue": 380
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 3.54,
-            "volumePrimaryValue": 414.7
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 3.43,
-            "volumePrimaryValue": 421.6
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 3.69,
-            "volumePrimaryValue": 418
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 3.49,
             "volumePrimaryValue": 371.5
@@ -11089,46 +10209,6 @@
         "id": "exalted",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1568,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 1632,
-            "volumePrimaryValue": 5.58
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1583,
-            "volumePrimaryValue": 5.77
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 1510,
-            "volumePrimaryValue": 8.27
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 1325,
-            "volumePrimaryValue": 8.78
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 1135,
-            "volumePrimaryValue": 8.76
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 1207,
-            "volumePrimaryValue": 13.47
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1169,
-            "volumePrimaryValue": 15.39
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1103,
@@ -11561,46 +10641,6 @@
         "rate": 8,
         "volumePrimaryValue": 0.2597,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 45.27,
-            "volumePrimaryValue": 50.22
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 39.49,
-            "volumePrimaryValue": 64.82
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 34.92,
-            "volumePrimaryValue": 113.5
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 33.91,
-            "volumePrimaryValue": 122
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 33.07,
-            "volumePrimaryValue": 181.6
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 41.17,
-            "volumePrimaryValue": 261.1
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 38.58,
-            "volumePrimaryValue": 286
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 37.21,
-            "volumePrimaryValue": 303.8
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 32.19,
@@ -12075,46 +11115,6 @@
         "volumePrimaryValue": 28.67,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.2077,
-            "volumePrimaryValue": 56.6
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.2435,
-            "volumePrimaryValue": 214
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.2788,
-            "volumePrimaryValue": 191.5
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.2916,
-            "volumePrimaryValue": 310.2
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.3306,
-            "volumePrimaryValue": 294
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.3315,
-            "volumePrimaryValue": 438.7
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.2404,
-            "volumePrimaryValue": 260
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.2339,
-            "volumePrimaryValue": 302.2
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.2505,
             "volumePrimaryValue": 212
@@ -12287,46 +11287,6 @@
         "volumePrimaryValue": 0.405,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 81.39,
-            "volumePrimaryValue": 3.72
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 72.65,
-            "volumePrimaryValue": 10.19
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 68.77,
-            "volumePrimaryValue": 7.89
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 81.29,
-            "volumePrimaryValue": 8.32
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 87.42,
-            "volumePrimaryValue": 15.49
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 79.28,
-            "volumePrimaryValue": 14.59
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 62.92,
-            "volumePrimaryValue": 12.56
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 62.88,
-            "volumePrimaryValue": 14.61
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 64.58,
             "volumePrimaryValue": 15.86
@@ -12498,46 +11458,6 @@
         "rate": 15.88,
         "volumePrimaryValue": 4.12,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1.31,
-            "volumePrimaryValue": 12.3
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 1.98,
-            "volumePrimaryValue": 47.32
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 2.24,
-            "volumePrimaryValue": 47.74
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2.26,
-            "volumePrimaryValue": 51.99
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2.69,
-            "volumePrimaryValue": 125
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2.01,
-            "volumePrimaryValue": 91.15
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2.05,
-            "volumePrimaryValue": 85.11
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1.68,
-            "volumePrimaryValue": 111.2
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1.54,
@@ -12752,46 +11672,6 @@
         "rate": 3.6,
         "volumePrimaryValue": 278,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 2.37,
-            "volumePrimaryValue": 781.1
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2.8,
-            "volumePrimaryValue": 1779
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 2.87,
-            "volumePrimaryValue": 1848
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2.89,
-            "volumePrimaryValue": 2018
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2.78,
-            "volumePrimaryValue": 2395
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2.29,
-            "volumePrimaryValue": 2276
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2.17,
-            "volumePrimaryValue": 2797
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 2.43,
-            "volumePrimaryValue": 2854
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 2.5,
@@ -13245,46 +12125,6 @@
         "volumePrimaryValue": 1.02,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 894.9,
-            "volumePrimaryValue": 6.73
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 1046,
-            "volumePrimaryValue": 13.17
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 887.7,
-            "volumePrimaryValue": 16.35
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 868.5,
-            "volumePrimaryValue": 20.09
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 818.3,
-            "volumePrimaryValue": 19.34
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 786.7,
-            "volumePrimaryValue": 24.02
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 810.4,
-            "volumePrimaryValue": 31.07
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 831.4,
-            "volumePrimaryValue": 33.27
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 809,
             "volumePrimaryValue": 24.85
@@ -13736,46 +12576,6 @@
         "rate": 26.57,
         "volumePrimaryValue": 6.04,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 20.73,
-            "volumePrimaryValue": 97.05
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 27.11,
-            "volumePrimaryValue": 339.9
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 27.76,
-            "volumePrimaryValue": 356.9
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 27.43,
-            "volumePrimaryValue": 396
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 27.55,
-            "volumePrimaryValue": 534
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 23.49,
-            "volumePrimaryValue": 771.6
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 26.36,
-            "volumePrimaryValue": 947.7
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 28.08,
-            "volumePrimaryValue": 904.6
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 25.96,
@@ -14250,46 +13050,6 @@
         "volumePrimaryValue": 0.6667,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.1349,
-            "volumePrimaryValue": 0.2
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.1562,
-            "volumePrimaryValue": 2.33
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.1624,
-            "volumePrimaryValue": 1.72
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.1562,
-            "volumePrimaryValue": 2.31
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.1572,
-            "volumePrimaryValue": 1.37
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.1514,
-            "volumePrimaryValue": 3.65
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.1523,
-            "volumePrimaryValue": 1.77
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.1279,
-            "volumePrimaryValue": 2.08
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.145,
             "volumePrimaryValue": 1.15
@@ -14456,46 +13216,6 @@
         "rate": 10.5,
         "volumePrimaryValue": 0.006502,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 48.08,
-            "volumePrimaryValue": 0.4137
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 55.82,
-            "volumePrimaryValue": 0.4188
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 65.31,
-            "volumePrimaryValue": 0.3524
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 79.14,
-            "volumePrimaryValue": 0.5047
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 62.07,
-            "volumePrimaryValue": 0.4552
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 45.35,
-            "volumePrimaryValue": 0.9637
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 39.9,
-            "volumePrimaryValue": 0.651
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 26.72,
-            "volumePrimaryValue": 0.3069
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 33.76,
@@ -14667,46 +13387,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 4.4,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2.38,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.5,
-            "volumePrimaryValue": 0.09737
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 1.18,
-            "volumePrimaryValue": 0.1947
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 3.28,
-            "volumePrimaryValue": 0.1266
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.6071,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.8675,
-            "volumePrimaryValue": 0.1498
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1.48,
-            "volumePrimaryValue": 1.75
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.7495,
@@ -14921,46 +13601,6 @@
         "rate": 0.9678,
         "volumePrimaryValue": 60.17,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.1091,
-            "volumePrimaryValue": 3.62
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.2054,
-            "volumePrimaryValue": 3.97
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.2572,
-            "volumePrimaryValue": 17.4
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.07948,
-            "volumePrimaryValue": 2.99
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.04862,
-            "volumePrimaryValue": 6.04
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.03842,
-            "volumePrimaryValue": 4.56
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.05284,
-            "volumePrimaryValue": 3.07
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.06094,
-            "volumePrimaryValue": 15.95
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.06349,
@@ -15418,46 +14058,6 @@
         "rate": 9.72,
         "volumePrimaryValue": 0.05418,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 5.04,
-            "volumePrimaryValue": 2.54
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 6.05,
-            "volumePrimaryValue": 1.33
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 7.22,
-            "volumePrimaryValue": 2.9
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 9.74,
-            "volumePrimaryValue": 3.81
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 8.23,
-            "volumePrimaryValue": 2.73
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 7.7,
-            "volumePrimaryValue": 3.5
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 6.52,
-            "volumePrimaryValue": 2.99
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 5.75,
-            "volumePrimaryValue": 2.75
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 4.29,
@@ -15920,46 +14520,6 @@
         "rate": 1.67,
         "volumePrimaryValue": 3.25,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.3095,
-            "volumePrimaryValue": 0.06491
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.5,
-            "volumePrimaryValue": 1.17
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1.37,
-            "volumePrimaryValue": 0.09737
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 1.48,
-            "volumePrimaryValue": 14.02
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.6186,
-            "volumePrimaryValue": 0.3505
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.1922,
-            "volumePrimaryValue": 1.21
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.5423,
-            "volumePrimaryValue": 0.4389
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.2778,
-            "volumePrimaryValue": 0.3246
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.2478,
@@ -16460,46 +15020,6 @@
         "volumePrimaryValue": 227.2,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 15.45,
-            "volumePrimaryValue": 568
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 15.96,
-            "volumePrimaryValue": 1119
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 15.91,
-            "volumePrimaryValue": 969.1
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 15.54,
-            "volumePrimaryValue": 1015
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 13.68,
-            "volumePrimaryValue": 1157
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 11.41,
-            "volumePrimaryValue": 1265
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 11.09,
-            "volumePrimaryValue": 1189
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 9.98,
-            "volumePrimaryValue": 1187
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 9.01,
             "volumePrimaryValue": 929.6
@@ -16931,36 +15451,6 @@
         "volumePrimaryValue": 0,
         "history": [
           {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 6285,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 5557,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 4688,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 4749,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 4283,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 3904,
-            "volumePrimaryValue": 0
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 3808,
             "volumePrimaryValue": 0
@@ -17391,46 +15881,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 148,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 157.9,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 149.6,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 115.5,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 116.1,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 146.5,
-            "volumePrimaryValue": 28.37
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 128.7,
-            "volumePrimaryValue": 49.33
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 108.6,
-            "volumePrimaryValue": 23.22
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 95.97,
@@ -17901,46 +16351,6 @@
         "volumePrimaryValue": 152.2,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 7.42,
-            "volumePrimaryValue": 374.3
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 8.25,
-            "volumePrimaryValue": 685.7
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 9.07,
-            "volumePrimaryValue": 736.7
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 9.06,
-            "volumePrimaryValue": 895.3
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 8.05,
-            "volumePrimaryValue": 931
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 6.47,
-            "volumePrimaryValue": 752.2
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 6.5,
-            "volumePrimaryValue": 765.5
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 5.65,
-            "volumePrimaryValue": 634
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 4.51,
             "volumePrimaryValue": 448.5
@@ -18373,46 +16783,6 @@
         "volumePrimaryValue": 0.3096,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 2266,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2548,
-            "volumePrimaryValue": 3.96
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1892,
-            "volumePrimaryValue": 3.34
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 1838,
-            "volumePrimaryValue": 8.31
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 1586,
-            "volumePrimaryValue": 6.06
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 1111,
-            "volumePrimaryValue": 8.75
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 1783,
-            "volumePrimaryValue": 16.69
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1433,
-            "volumePrimaryValue": 15.72
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1282,
             "volumePrimaryValue": 14.33
@@ -18843,46 +17213,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 60.89,
-            "volumePrimaryValue": 50.44
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 83.3,
-            "volumePrimaryValue": 160.5
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 81.83,
-            "volumePrimaryValue": 253.2
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 84.54,
-            "volumePrimaryValue": 230.8
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 74.96,
-            "volumePrimaryValue": 307.7
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 59.19,
-            "volumePrimaryValue": 273.5
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 67.73,
-            "volumePrimaryValue": 363.9
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 57.94,
-            "volumePrimaryValue": 361
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 44.35,
@@ -19356,41 +17686,6 @@
         "volumePrimaryValue": 0,
         "history": [
           {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.1726,
-            "volumePrimaryValue": 0.3333
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.1389,
-            "volumePrimaryValue": 0.7143
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.1303,
-            "volumePrimaryValue": 1.96
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.1172,
-            "volumePrimaryValue": 1.39
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.1283,
-            "volumePrimaryValue": 1.71
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.1187,
-            "volumePrimaryValue": 2.22
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.1155,
-            "volumePrimaryValue": 1.8
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.1302,
             "volumePrimaryValue": 2.06
@@ -19563,46 +17858,6 @@
         "volumePrimaryValue": 0.1424,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 40.07,
-            "volumePrimaryValue": 0.2731
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 26.94,
-            "volumePrimaryValue": 0.462
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 35.66,
-            "volumePrimaryValue": 0.8041
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 63.79,
-            "volumePrimaryValue": 1.81
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 46.64,
-            "volumePrimaryValue": 1.05
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 37.74,
-            "volumePrimaryValue": 1.36
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 27.35,
-            "volumePrimaryValue": 0.7325
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 19.9,
-            "volumePrimaryValue": 0.4014
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 24.03,
             "volumePrimaryValue": 0.5883
@@ -19773,46 +18028,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.7807,
-            "volumePrimaryValue": 0.492
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.7026,
-            "volumePrimaryValue": 0.1947
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.7942,
-            "volumePrimaryValue": 0.4747
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.8125,
-            "volumePrimaryValue": 0.9737
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.5625,
-            "volumePrimaryValue": 0.3895
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.5369,
-            "volumePrimaryValue": 0.1423
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.9942,
-            "volumePrimaryValue": 0.779
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1,
-            "volumePrimaryValue": 0
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.2,
@@ -20027,46 +18242,6 @@
         "rate": 0.01198,
         "volumePrimaryValue": 1,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.007316,
-            "volumePrimaryValue": 4.6
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.007577,
-            "volumePrimaryValue": 11.72
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.00791,
-            "volumePrimaryValue": 15.68
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.009174,
-            "volumePrimaryValue": 16.57
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.008176,
-            "volumePrimaryValue": 14.21
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.006106,
-            "volumePrimaryValue": 10.53
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.006911,
-            "volumePrimaryValue": 22.1
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.007838,
-            "volumePrimaryValue": 26.02
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.00769,
@@ -20514,46 +18689,6 @@
         "rate": 1,
         "volumePrimaryValue": 0.1214,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 2.91,
-            "volumePrimaryValue": 6.4
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2.81,
-            "volumePrimaryValue": 8.3
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 2.65,
-            "volumePrimaryValue": 9.47
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2.83,
-            "volumePrimaryValue": 8.23
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2.6,
-            "volumePrimaryValue": 9.82
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2.65,
-            "volumePrimaryValue": 10.59
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2.61,
-            "volumePrimaryValue": 11.72
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 2.7,
-            "volumePrimaryValue": 11.35
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 2.79,
@@ -21011,46 +19146,6 @@
         "rate": 0.01,
         "volumePrimaryValue": 0.09737,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.07197,
-            "volumePrimaryValue": 3.49
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.07246,
-            "volumePrimaryValue": 9.96
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.07585,
-            "volumePrimaryValue": 13.55
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.07636,
-            "volumePrimaryValue": 29.87
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.07626,
-            "volumePrimaryValue": 22.15
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.07723,
-            "volumePrimaryValue": 26.4
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.07735,
-            "volumePrimaryValue": 18.13
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.08109,
-            "volumePrimaryValue": 24.58
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.07795,
@@ -21546,46 +19641,6 @@
         "volumePrimaryValue": 38.33,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 36.08,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 158.4,
-            "volumePrimaryValue": 296.6
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 27.69,
-            "volumePrimaryValue": 47.33
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 16.22,
-            "volumePrimaryValue": 32.38
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 14.1,
-            "volumePrimaryValue": 13.31
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 13.88,
-            "volumePrimaryValue": 33.77
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 8.95,
-            "volumePrimaryValue": 16.33
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 10.14,
-            "volumePrimaryValue": 38.75
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 8.94,
             "volumePrimaryValue": 10.12
@@ -22037,11 +20092,6 @@
         "volumePrimaryValue": 0,
         "history": [
           {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 101,
-            "volumePrimaryValue": 0
-          },
-          {
             "timestamp": "2026-08-24T00:00:00Z",
             "rate": 101,
             "volumePrimaryValue": 0
@@ -22232,16 +20282,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 125,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 50,
-            "volumePrimaryValue": 0
-          },
           {
             "timestamp": "2026-08-25T00:00:00Z",
             "rate": 51,
@@ -22591,46 +20631,6 @@
         "rate": 398,
         "volumePrimaryValue": 66.33,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 616.3,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 577.6,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 675.6,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 583.7,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 652.8,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 510.4,
-            "volumePrimaryValue": 416.7
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 582.6,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 598.9,
-            "volumePrimaryValue": 0
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 536.2,
@@ -23213,46 +21213,6 @@
         "volumePrimaryValue": 22.67,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 6.31,
-            "volumePrimaryValue": 212.9
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 6.72,
-            "volumePrimaryValue": 366.9
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 6.85,
-            "volumePrimaryValue": 458.6
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 7.48,
-            "volumePrimaryValue": 500.3
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 7.49,
-            "volumePrimaryValue": 586.6
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 7.33,
-            "volumePrimaryValue": 747.6
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 7.44,
-            "volumePrimaryValue": 834.7
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 7.91,
-            "volumePrimaryValue": 1009
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 8.61,
             "volumePrimaryValue": 1085
@@ -23703,46 +21663,6 @@
         "id": "exalted",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 1864,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 2254,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 1874,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 2064,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 2062,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 2204,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 2032,
-            "volumePrimaryValue": 0
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 1840,
-            "volumePrimaryValue": 0
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 1946,
@@ -24205,46 +22125,6 @@
         "rate": 20,
         "volumePrimaryValue": 0.6491,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 51.57,
-            "volumePrimaryValue": 8.88
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 52.4,
-            "volumePrimaryValue": 11.94
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 60.52,
-            "volumePrimaryValue": 11.16
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 67.83,
-            "volumePrimaryValue": 30.34
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 75.09,
-            "volumePrimaryValue": 27.52
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 82.6,
-            "volumePrimaryValue": 47.07
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 85.1,
-            "volumePrimaryValue": 78.77
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 77.29,
-            "volumePrimaryValue": 103.2
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 81.29,
@@ -24740,46 +22620,6 @@
         "volumePrimaryValue": 13.33,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 0.6804,
-            "volumePrimaryValue": 62.46
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 0.596,
-            "volumePrimaryValue": 96.45
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 0.577,
-            "volumePrimaryValue": 92.56
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 0.6119,
-            "volumePrimaryValue": 106.3
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 0.6285,
-            "volumePrimaryValue": 127.6
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 0.6243,
-            "volumePrimaryValue": 144.2
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 0.7014,
-            "volumePrimaryValue": 187.7
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 0.8469,
-            "volumePrimaryValue": 203.4
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 0.8458,
             "volumePrimaryValue": 199.9
@@ -25237,46 +23077,6 @@
         "volumePrimaryValue": 0.1858,
         "history": [
           {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 93.77,
-            "volumePrimaryValue": 1.1
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 68.28,
-            "volumePrimaryValue": 1.91
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 56.74,
-            "volumePrimaryValue": 0.8369
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 124.3,
-            "volumePrimaryValue": 3.55
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 133.2,
-            "volumePrimaryValue": 4.91
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 142.2,
-            "volumePrimaryValue": 5.78
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 183.9,
-            "volumePrimaryValue": 11.1
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 221.5,
-            "volumePrimaryValue": 12.56
-          },
-          {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 228.9,
             "volumePrimaryValue": 11.71
@@ -25732,46 +23532,6 @@
         "id": "chaos",
         "volumePrimaryValue": 0,
         "history": [
-          {
-            "timestamp": "2026-09-04T00:00:00Z",
-            "rate": 4.64,
-            "volumePrimaryValue": 13.54
-          },
-          {
-            "timestamp": "2026-09-03T00:00:00Z",
-            "rate": 4.39,
-            "volumePrimaryValue": 31.25
-          },
-          {
-            "timestamp": "2026-09-02T00:00:00Z",
-            "rate": 4.75,
-            "volumePrimaryValue": 40.72
-          },
-          {
-            "timestamp": "2026-09-01T00:00:00Z",
-            "rate": 4.56,
-            "volumePrimaryValue": 40.98
-          },
-          {
-            "timestamp": "2026-08-31T00:00:00Z",
-            "rate": 5.02,
-            "volumePrimaryValue": 60.29
-          },
-          {
-            "timestamp": "2026-08-30T00:00:00Z",
-            "rate": 5.21,
-            "volumePrimaryValue": 66.07
-          },
-          {
-            "timestamp": "2026-08-29T00:00:00Z",
-            "rate": 6.09,
-            "volumePrimaryValue": 98.9
-          },
-          {
-            "timestamp": "2026-08-28T00:00:00Z",
-            "rate": 7.52,
-            "volumePrimaryValue": 118.5
-          },
           {
             "timestamp": "2026-08-27T00:00:00Z",
             "rate": 7.55,

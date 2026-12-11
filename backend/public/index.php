@@ -115,11 +115,11 @@ if (str_starts_with($requestPath, '/api/')) {
         $leagueStartMidnight += 86400;
     }
     $liveLeagueDayOfLeague = (int) round(($todayMidnight - $leagueStartMidnight) / 86400) + 1;
-    $bounds['maxDayOfLeague'] = max(
+    $bounds['maxDayOfLeague'] = min($bounds['maxDayOfLeagueCap'], max(
         $repository->maxAvailableDayOfLeague(),
         $liveLeagueDayOfLeague,
         $bounds['minDayOfLeague'],
-    );
+    ));
 
     $router = new Router();
     $router->get(

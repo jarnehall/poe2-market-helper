@@ -34,7 +34,20 @@ final class InvestmentPayloadBuilder
     {
         $liveLeagueId = $this->currentLeagueInfo['id'] ?? null;
 
-        return $liveLeagueId !== null && $investments !== [] && in_array($liveLeagueId, $leagueIds, true);
+        return $liveLeagueId !== null && $investments !== [] && in_array($liveLeagueId, $leagueIds, true)
+            && $this->liveLeagueHasStarted();
+    }
+
+    /**
+     * Before launch poe.ninja has no data for any item in the live league,
+     * so checking would drop every single card (see augmentWithLiveLeague's
+     * "no live data => drop" rule) and leave Best investments empty.
+     */
+    private function liveLeagueHasStarted(): bool
+    {
+        $startDate = $this->currentLeagueInfo['startDate'] ?? null;
+
+        return $startDate === null || strtotime($startDate) <= time();
     }
 
     /**
@@ -118,7 +131,7 @@ final class InvestmentPayloadBuilder
         int $daysForward,
     ): array {
         $liveLeagueId = $this->currentLeagueInfo['id'] ?? null;
-        if ($liveLeagueId === null || $investments === [] || !in_array($liveLeagueId, $leagueIds, true)) {
+        if ($liveLeagueId === null || $investments === [] || !in_array($liveLeagueId, $leagueIds, true) || !$this->liveLeagueHasStarted()) {
             return $investments;
         }
 
