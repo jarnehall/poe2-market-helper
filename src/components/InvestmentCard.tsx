@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useGame } from "../context/GameContext";
 import { useLeague } from "../context/LeagueContext";
 import { useMeta } from "../context/MetaContext";
 import { changeClass, formatPercentChange, singularizeCategory } from "../lib/format";
@@ -7,6 +8,13 @@ import type { BestInvestment as BestInvestmentEntry, FavoriteItem } from "../typ
 import FavoriteStar from "./FavoriteStar";
 import InvestmentTrend from "./InvestmentTrend";
 import Tooltip from "./Tooltip";
+
+// poe.ninja's item-page category slug is the category name kebab-cased,
+// except for these POE2 categories whose site slug differs.
+const POE_NINJA_CATEGORY_SLUGS: Record<string, string> = {
+  "Lineage Gems": "lineage-support-gems",
+  Abyss: "abyssal-bones",
+};
 
 function InvestmentCard({
   investment,
@@ -23,7 +31,15 @@ function InvestmentCard({
   isFavorite: (itemId: string, pairId: string) => boolean;
   onToggleFavorite: (favorite: FavoriteItem) => void;
 }) {
-  const { leagues } = useMeta();
+  const { leagues, currentLeague } = useMeta();
+  const { game } = useGame();
+  // e.g. https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency/divine-orb
+  const poeNinjaUrl = `https://poe.ninja/${game}/economy/${currentLeague.poeNinjaLeague
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")}/${
+    POE_NINJA_CATEGORY_SLUGS[investment.item.category] ??
+    investment.item.category.toLowerCase().replace(/ /g, "-")
+  }/${investment.item.detailsId}`;
   const { hoveredLeagueId } = useLeague();
   const leagueById = new Map(leagues.map((league) => [league.id, league]));
 
@@ -128,7 +144,14 @@ function InvestmentCard({
             alt={investment.item.name}
           />
           <div className="best-investment-info">
-            <span className="best-investment-name">{investment.item.name}</span>
+            <a
+              className="best-investment-name"
+              href={poeNinjaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {investment.item.name}
+            </a>
             <span className="best-investment-category">
               {singularizeCategory(investment.item.category)}
             </span>

@@ -1274,6 +1274,16 @@
   font-kerning: none;
 }
 
+/* The name links to the item on poe.ninja — keep it looking like a title. */
+a.best-investment-name {
+  text-decoration: none;
+}
+
+a.best-investment-name:hover,
+a.best-investment-name:focus-visible {
+  text-decoration: underline;
+}
+
 .best-investment-category {
   font-size: 14px;
   font-family: var(--sans);
